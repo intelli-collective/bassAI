@@ -1,0 +1,32 @@
+{
+  "projectId": "demo",
+  "project": { "name": "Demo Apartment Block", "location": "Colombo (test data)" },
+  "members": [
+    { "email": "admin@demo.test", "role": "admin" },
+    { "email": "engineer@demo.test", "role": "engineer" },
+    { "email": "supervisor1@demo.test", "role": "supervisor" },
+    { "email": "supervisor2@demo.test", "role": "supervisor" },
+    { "email": "owner@demo.test", "role": "owner" }
+  ],
+  "zones": [
+    { "id": "Z-01", "name": "Block A, second floor" },
+    { "id": "Z-02", "name": "Block A, ground floor" }
+  ],
+  "workers": [
+    { "id": "W-01", "name": "Nimal", "aliases": ["Nimal aiya"], "trade": "mason", "dailyRate": 3500, "phone": "+94700000001" },
+    { "id": "W-02", "name": "Kamal", "aliases": [], "trade": "mason", "dailyRate": 3500, "phone": "+94700000002" },
+    { "id": "W-03", "name": "Sunil", "aliases": ["Sunil baas"], "trade": "helper", "dailyRate": 2500, "phone": "+94700000003" },
+    { "id": "W-04", "name": "Ruwan", "aliases": [], "trade": "carpenter", "dailyRate": 4000, "phone": "+94700000004" },
+    { "id": "W-05", "name": "Chamara", "aliases": [], "trade": "helper", "dailyRate": 2500, "phone": "+94700000005" }
+  ],
+  "equipment": [
+    { "id": "E-01", "name": "Concrete mixer", "ownership": "rented", "dailyRate": 4500, "lastUsedDate": "2026-12-08" },
+    { "id": "E-02", "name": "Scaffolding set", "ownership": "rented", "dailyRate": 3000, "lastUsedDate": "2026-12-05" },
+    { "id": "E-03", "name": "Vibrator", "ownership": "owned", "dailyRate": 0, "lastUsedDate": "2026-12-07" }
+  ],
+  "defects": [
+    { "id": "D-001", "zoneId": "Z-01", "description": "Honeycombing on beam B2", "status": "open", "openedAt": "2026-12-07" },
+    { "id": "D-002", "zoneId": "Z-01", "description": "Misaligned window frame, room 2", "status": "open", "openedAt": "2026-12-07" }
+  ],
+  "vocabulary": ["baas", "tor steel", "cubes", "shuttering", "plaster", "slab", "column", "beam", "kanu", "bitthiya"]
+}

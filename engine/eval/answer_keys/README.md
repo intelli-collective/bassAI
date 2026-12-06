@@ -1,0 +1,1 @@
+One JSON file per test video, same name as the video (`z01_nimal_day1.json` ↔ `videos/z01_nimal_day1.mp4`), in the C2 shape. Write it from what you said and filmed BEFORE running the engine. Use worker IDs from `contracts/seed/demo-project.json`.

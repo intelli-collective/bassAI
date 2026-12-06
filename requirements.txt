@@ -1,0 +1,14 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+python-dotenv>=1.0
+firebase-admin>=6.5
+google-cloud-storage>=2.16
+google-genai>=1.0
+google-adk>=1.0
+opencv-python-headless>=4.9
+jsonschema>=4.22
+rapidfuzz>=3.9
+markdown>=3.6
+pytest>=8.2
+datamodel-code-generator>=0.25

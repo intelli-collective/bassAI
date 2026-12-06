@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baas.ai/contracts/analysis.schema.json",
+  "title": "CaptureAnalysis",
+  "description": "C2: output of engine.analyze(). Version bumps on any change. The engine builds a per-project copy with enums for worker_id, zone_id and equipment_id.",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "zone_id",
+    "work_done",
+    "defects",
+    "previous_defects",
+    "attendance",
+    "materials",
+    "equipment",
+    "tasks",
+    "unmatched_names"
+  ],
+  "properties": {
+    "zone_id": {
+      "type": "string"
+    },
+    "work_done": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/WorkItem"
+      }
+    },
+    "defects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Defect"
+      }
+    },
+    "previous_defects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PreviousDefect"
+      }
+    },
+    "attendance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Attendance"
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Material"
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EquipmentUse"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Task"
+      }
+    },
+    "unmatched_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Names heard that are not on the roster"
+    }
+  },
+  "$defs": {
+    "Timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{2}:[0-9]{2}$",
+      "description": "MM:SS into the video"
+    },
+    "Source": {
+      "type": "string",
+      "enum": [
+        "supervisor_said",
+        "ai_observed"
+      ]
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "WorkItem": {
+      "type": "object",
+      "required": [
+        "description",
+        "timestamp",
+        "source",
+        "confidence"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "string",
+          "enum": [
+            "started",
+            "in_progress",
+            "completed"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Defect": {
+      "type": "object",
+      "required": [
+        "description",
+        "timestamp",
+        "source",
+        "confidence"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "assigned_worker_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "due": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Free text as spoken, e.g. 'tomorrow'"
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PreviousDefect": {
+      "type": "object",
+      "required": [
+        "defect_id",
+        "status"
+      ],
+      "properties": {
+        "defect_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "fixed",
+            "not_fixed",
+            "not_visible"
+          ]
+        },
+        "timestamp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Attendance": {
+      "type": "object",
+      "required": [
+        "worker_id",
+        "status",
+        "confidence"
+      ],
+      "properties": {
+        "worker_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "full_day",
+            "half_day",
+            "absent"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timestamp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Material": {
+      "type": "object",
+      "required": [
+        "name",
+        "status",
+        "timestamp",
+        "source",
+        "confidence"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "delivered",
+            "used",
+            "running_low",
+            "out",
+            "damaged"
+          ]
+        },
+        "quantity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "As spoken; never computed by the model"
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EquipmentUse": {
+      "type": "object",
+      "required": [
+        "equipment_id",
+        "used_today",
+        "confidence"
+      ],
+      "properties": {
+        "equipment_id": {
+          "type": "string"
+        },
+        "used_today": {
+          "type": "boolean"
+        },
+        "timestamp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Task": {
+      "type": "object",
+      "required": [
+        "description",
+        "timestamp"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "worker_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "due": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timestamp": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

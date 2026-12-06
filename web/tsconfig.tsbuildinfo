@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/admin/AdminPage.tsx","./src/capture/CapturePage.tsx","./src/dashboard/DashboardPage.tsx","./src/review/ReviewPage.tsx","./src/shared/AuthGate.tsx","./src/shared/analysis.types.ts","./src/shared/api.ts","./src/shared/firebase.ts","./src/shared/types.ts"],"version":"5.9.3"}

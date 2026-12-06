@@ -1,0 +1,35 @@
+rules_version = '2';
+// C6 roles (owner M3). Official records are written only by the API (Admin SDK bypasses these rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function role(pid) {
+      return get(/databases/$(database)/documents/projects/$(pid)).data.members[request.auth.uid];
+    }
+    function isRole(pid, roles) { return request.auth != null && (role(pid) == 'admin' || role(pid) in roles); }
+
+    match /projects/{pid} {
+      allow read: if isRole(pid, ['engineer', 'supervisor', 'owner']);
+      allow write: if isRole(pid, []);                         // admin only
+
+      match /zones/{id}      { allow read: if isRole(pid, ['engineer', 'supervisor', 'owner']); allow write: if isRole(pid, []); }
+      match /workers/{id}    { allow read: if isRole(pid, ['engineer', 'supervisor']);          allow write: if isRole(pid, []); }
+      match /equipment/{id}  { allow read: if isRole(pid, ['engineer', 'supervisor', 'owner']); allow write: if isRole(pid, []); }
+
+      match /captures/{cid} {
+        allow read: if isRole(pid, ['engineer', 'supervisor']);
+        allow create: if isRole(pid, ['supervisor']) && request.resource.data.supervisorUid == request.auth.uid
+                      && request.resource.data.status == 'uploaded';
+        allow update: if isRole(pid, ['supervisor']) && resource.data.supervisorUid == request.auth.uid
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['videoPath', 'updatedAt']);
+        match /items/{iid} { allow read: if isRole(pid, ['engineer', 'supervisor']); }
+      }
+
+      match /defects/{id}    { allow read: if isRole(pid, ['engineer', 'supervisor', 'owner']); }
+      match /attendance/{id} { allow read: if isRole(pid, ['engineer', 'supervisor']); }
+      match /paySheets/{id}  { allow read: if isRole(pid, ['engineer']); }   // owner sees totals via reports only
+      match /reports/{id}    { allow read: if isRole(pid, ['engineer', 'owner']); }
+      match /alerts/{id}     { allow read: if isRole(pid, ['engineer', 'owner']); }
+      match /auditLog/{id}   { allow read: if isRole(pid, ['engineer']); }
+    }
+  }
+}

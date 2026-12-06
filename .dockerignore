@@ -1,0 +1,7 @@
+.venv
+node_modules
+web
+.git
+engine/eval/videos
+engine/eval/results
+.env

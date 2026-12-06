@@ -1,0 +1,31 @@
+{
+  "zone_id": "Z-01",
+  "work_done": [
+    { "description": "Second-floor slab concreting completed", "progress": "completed", "timestamp": "00:08", "source": "supervisor_said", "confidence": "high" },
+    { "description": "Brickwork on east wall in progress", "progress": "in_progress", "timestamp": "00:31", "source": "supervisor_said", "confidence": "high" }
+  ],
+  "defects": [
+    { "description": "Crack in column near the stairs", "assigned_worker_id": "W-01", "due": "tomorrow", "timestamp": "00:42", "source": "supervisor_said", "confidence": "high" },
+    { "description": "Cement bags left uncovered in the rain", "assigned_worker_id": null, "due": null, "timestamp": "01:15", "source": "ai_observed", "confidence": "medium" }
+  ],
+  "previous_defects": [
+    { "defect_id": "D-001", "status": "fixed", "timestamp": "00:58" },
+    { "defect_id": "D-002", "status": "not_visible", "timestamp": null }
+  ],
+  "attendance": [
+    { "worker_id": "W-01", "status": "full_day", "note": null, "timestamp": "01:30", "confidence": "high" },
+    { "worker_id": "W-02", "status": "full_day", "note": null, "timestamp": "01:30", "confidence": "high" },
+    { "worker_id": "W-03", "status": "half_day", "note": "left at noon", "timestamp": "01:33", "confidence": "high" }
+  ],
+  "materials": [
+    { "name": "Cement", "status": "running_low", "quantity": "about 5 bags", "timestamp": "01:05", "source": "supervisor_said", "confidence": "high" }
+  ],
+  "equipment": [
+    { "equipment_id": "E-01", "used_today": true, "timestamp": "00:10", "confidence": "high" },
+    { "equipment_id": "E-02", "used_today": false, "timestamp": null, "confidence": "medium" }
+  ],
+  "tasks": [
+    { "description": "Repair the column crack near the stairs", "worker_ids": ["W-01"], "due": "tomorrow", "timestamp": "00:45" }
+  ],
+  "unmatched_names": ["Saman"]
+}

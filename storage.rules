@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function role(pid) {
+      return firestore.get(/databases/(default)/documents/projects/$(pid)).data.members[request.auth.uid];
+    }
+    match /projects/{pid}/captures/{cid}/{file=**} {
+      allow read: if request.auth != null && role(pid) in ['admin', 'engineer', 'supervisor'];
+      allow write: if request.auth != null && role(pid) in ['admin', 'supervisor']
+                   && request.resource.size < 300 * 1024 * 1024;
+    }
+    match /projects/{pid}/reports/{file} {
+      allow read: if request.auth != null && role(pid) in ['admin', 'engineer', 'owner'];
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "zone_id": "Z-02",
+  "work_done": [
+    { "description": "Ground-floor plastering started in rooms 3 and 4", "progress": "started", "timestamp": "00:12", "source": "supervisor_said", "confidence": "high" }
+  ],
+  "defects": [
+    { "description": "Crack in column near the stairs", "assigned_worker_id": null, "due": null, "timestamp": "00:50", "source": "supervisor_said", "confidence": "medium" },
+    { "description": "Open slab edge without a barrier", "assigned_worker_id": null, "due": null, "timestamp": "01:20", "source": "ai_observed", "confidence": "medium" }
+  ],
+  "previous_defects": [],
+  "attendance": [
+    { "worker_id": "W-04", "status": "full_day", "note": null, "timestamp": "01:40", "confidence": "high" },
+    { "worker_id": "W-05", "status": "absent", "note": null, "timestamp": "01:42", "confidence": "high" }
+  ],
+  "materials": [
+    { "name": "Tor steel 12 mm", "status": "delivered", "quantity": "1 load", "timestamp": "00:30", "source": "supervisor_said", "confidence": "high" }
+  ],
+  "equipment": [],
+  "tasks": [
+    { "description": "Put a barrier on the open slab edge", "worker_ids": ["W-04"], "due": "today", "timestamp": "01:25" }
+  ],
+  "unmatched_names": []
+}
