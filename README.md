@@ -10,6 +10,7 @@ A supervisor walks the site for 2 minutes while talking. The engineer gets a che
 
 | File | What |
 | --- | --- |
+| `docs/ONBOARDING.md` | Start here: roles, setup, I0 agenda, pre-start steps, test clips |
 | `AGENTS.md` | Rules for every coding agent and every member |
 | `docs/PROJECT.md` | Scope, priorities, slices |
 | `docs/ARCHITECTURE.md` | System boundary and data flow |
