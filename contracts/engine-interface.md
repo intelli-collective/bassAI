@@ -1,4 +1,4 @@
-# C1 AI engine interface (owner M1)
+# C1 AI engine interface (owner M1; `write_report`, `worker_message`, `alert_text` owned by M4 in `engine/reporter/`)
 
 Python package `engine`. Callers import only these functions.
 

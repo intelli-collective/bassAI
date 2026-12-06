@@ -18,16 +18,16 @@ If you don't know which slice you're working in, ask the human. Do not guess.
 
 | Slice | Owner | You may edit |
 | --- | --- | --- |
-| S1 AI engine | M1 | `engine/`, `docs/status/s1-engine.md` |
-| S2 Capture | M2 | `api/main.py`, `api/routers/process.py`, `web/src/capture/`, `web/src/shared/` (add-only after I0), `Dockerfile`, `firebase.json`, `docs/status/s2-capture.md` |
-| S3 Review and records | M3 | `api/routers/records.py`, `api/common/`, `web/src/review/`, `web/src/admin/`, `firestore.rules`, `storage.rules`, `scripts/seed.py`, `contracts/seed/`, `docs/status/s3-records.md` |
-| S4 Dashboard and outputs | M4 | `api/routers/outputs.py`, `web/src/dashboard/`, `docs/status/s4-outputs.md` |
+| S1 AI engine | M1 | `engine/` except `engine/reporter/`, `docs/status/s1-engine.md` |
+| S2 Capture and platform | M2 | `api/main.py`, `api/routers/process.py`, `api/routers/alerts.py`, `web/src/capture/`, `web/src/shared/` (add-only after I0), `Dockerfile`, `firebase.json`, `.github/`, `docs/status/s2-capture.md` |
+| S3 Records | M3 | `api/routers/records.py`, `api/common/`, `web/src/review/`, `firestore.rules`, `storage.rules`, `scripts/seed.py`, `contracts/seed/`, `docs/status/s3-records.md` |
+| S4 Dashboard and outputs | M4 | `engine/reporter/`, `api/routers/outputs.py`, `web/src/dashboard/`, `web/src/admin/`, `docs/status/s4-outputs.md` |
 
 Never edit another slice's folders. Never edit `contracts/` unless you are that contract's owner and the change followed section 5.
 
 ## 3. Hard rules
 
-- Only `engine/` calls Gemini. Everything else calls engine functions (C1).
+- Only code inside `engine/` calls Gemini (S1 for video analysis, S4 in `engine/reporter/` for wording). Everything else calls engine functions (C1).
 - Only S3 writes official records: attendance, defects, pay sheets, audit log.
 - Pay and quantities are computed by code, never by the model.
 - Every change to an official record writes an audit entry (`api/common/audit.py`).
@@ -53,7 +53,7 @@ Never edit another slice's folders. Never edit `contracts/` unless you are that 
 | Any contract change after I3 (Tue 8 Dec, 9 PM) | Not allowed |
 | Any new feature after I4 (Wed 9 Dec, 2 PM) | Not allowed; bug fixes only |
 
-Contract owners: C1, C2 = M1 · C3, C6 = M3 · C4 = M2 · C5 = each route's slice owner.
+Contract owners: C1, C2 = M1 (reporter functions in C1 = M4) · C3, C6 = M3 · C4 = M2 · C5 = each route's slice owner.
 
 ## 6. Status file format
 

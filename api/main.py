@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse  # noqa: E402
 
 import engine  # noqa: E402
 from api.common.db import err, ok  # noqa: E402
-from api.routers import outputs, process, records  # noqa: E402
+from api.routers import alerts, outputs, process, records  # noqa: E402
 
 app = FastAPI(title="Baas.ai API", version="0.1.0")
 app.add_middleware(
@@ -34,3 +34,4 @@ def health():
 app.include_router(process.router)   # S2
 app.include_router(records.router)   # S3
 app.include_router(outputs.router)   # S4
+app.include_router(alerts.router)    # S2

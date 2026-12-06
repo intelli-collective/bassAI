@@ -1,4 +1,4 @@
-# S2 Capture status
+# S2 Capture and platform status
 Owner: ___ · Last updated: 2026-12-06 00:00
 
 ## Done

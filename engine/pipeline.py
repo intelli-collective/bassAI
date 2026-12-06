@@ -1,6 +1,6 @@
 """Real implementations (MOCK_AI=false). Owner M1.
 
-Agents: Site Analyst -> Verifier (here), Reporter (reporter functions).
+Agents: Site Analyst -> Verifier (here, M1). Reporter functions live in engine/reporter/ (M4).
 TODO(M1): wrap site_analyst and verifier as Google ADK agents with these functions as tools,
 so the pipeline shows as a multi-agent workflow in the demo and submission.
 """
@@ -12,7 +12,7 @@ from rapidfuzz import fuzz, process
 from . import config, gemini, schema_builder
 from .config import ROOT
 from .models import (
-    Alert, CaptureAnalysis, CaptureMedia, DayRecords, EngineError, PayRow, ProjectContext, Worker,
+    CaptureAnalysis, CaptureMedia, EngineError, ProjectContext,
 )
 from . import mock  # merge_day reuses the simple merge until M1 replaces it
 
@@ -73,26 +73,5 @@ def merge_day(analyses: list[CaptureAnalysis]) -> CaptureAnalysis:
     return mock.merge_day(analyses)
 
 
-# ---------- Reporter ----------
-def write_report(records: DayRecords, audience: str, language: str) -> str:
-    system = (
-        "You write construction site reports from confirmed records only. Never add facts. "
-        "Never compute money. Use short sections and bullet points."
-    )
-    who = "the site engineer (full detail)" if audience == "engineer" else "the project owner (short summary, progress, risks)"
-    lang = "Sinhala" if language == "si" else "English"
-    prompt = f"Write the daily report for {who} in {lang}.\nRecords JSON:\n{records.model_dump_json(indent=2)}"
-    return gemini.generate_text(config.GEMINI_MODEL, prompt, system)
-
-
-def worker_message(worker: Worker, tasks: list[str], pay: PayRow | None, language: str = "si") -> str:
-    # Numbers come from code; the model only words the message.
-    facts = {"name": worker.name, "tasks": tasks, "days": pay.days if pay else None, "rate": pay.rate if pay else None, "amount": pay.amount if pay else None}
-    system = "Write one short, polite WhatsApp message for a construction worker. Copy every number exactly. No other numbers."
-    lang = "Sinhala" if language == "si" else "English"
-    return gemini.generate_text(config.GEMINI_MODEL, f"Language: {lang}. Facts: {json.dumps(facts, ensure_ascii=False)}", system)
-
-
-def alert_text(alert: Alert, language: str = "en") -> str:
-    system = "Write one short alert line for a site engineer. Copy every number exactly."
-    return gemini.generate_text(config.GEMINI_MODEL, json.dumps(alert.model_dump(), ensure_ascii=False), system)
+# ---------- Reporter (owned by M4, lives in engine/reporter/) ----------
+from .reporter import alert_text, worker_message, write_report  # noqa: E402,F401

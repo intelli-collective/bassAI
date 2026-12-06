@@ -21,3 +21,8 @@ Append-only. Newest at the bottom. Format: `## YYYY-MM-DD · title` then Decisio
 - Decision: one status file per slice in `docs/status/`, edited only by its owner.
 - Why: avoids merge conflicts and agents overwriting each other.
 - Who: team
+
+## 2026-12-06 · Rebalanced development split
+- Decision: admin setup page S3 → S4; Reporter functions S1 → S4 (`engine/reporter/`); idle-equipment alert route S4 → S2 (`api/routers/alerts.py`).
+- Why: even out build effort (M1 ~28 h, M2 ~28 h, M3 ~24 h, M4 ~25 h) and let M1 focus on video understanding.
+- Who: team

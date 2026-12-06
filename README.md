@@ -22,7 +22,7 @@ A supervisor walks the site for 2 minutes while talking. The engineer gets a che
 
 ```text
 contracts/   C1-C6, JSON schema, fixtures, seed data
-engine/      S1 AI engine (Python, M1)
+engine/      S1 AI engine (Python, M1); engine/reporter/ is S4 (M4)
 api/         Cloud Run FastAPI service; one router per slice
 web/         React + Vite PWA and dashboard; one folder per slice
 scripts/     seed, type generation

@@ -12,7 +12,7 @@ export default function App() {
       <nav className="flex gap-4 border-b p-3 text-sm">
         <Link to="/capture">Capture (S2)</Link>
         <Link to="/review">Review (S3)</Link>
-        <Link to="/admin">Admin (S3)</Link>
+        <Link to="/admin">Admin (S4)</Link>
         <Link to="/dashboard">Dashboard (S4)</Link>
       </nav>
       <main className="p-4">

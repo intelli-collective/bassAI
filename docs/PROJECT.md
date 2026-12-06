@@ -23,10 +23,12 @@ WhatsApp Business API, offline capture, face blurring, schedule import, separate
 
 | Slice | Owner | Summary |
 | --- | --- | --- |
-| S1 AI engine | M1: ___ | Gemini agents, schema, defect memory, report text, evaluation |
-| S2 Capture | M2: ___ | Repo, deploy, app shell, QR, video, upload, `/process`, frames |
-| S3 Review and records | M3: ___ | Admin setup, roles, rules, seed, review, `/confirm`, `/paysheet`, audit |
-| S4 Dashboard and outputs | M4: ___ | Dashboard, diary, defects, reports, PDF, WhatsApp, alerts, demo, submission |
+| S1 AI engine | M1: ___ | Site Analyst, Verifier, schema builder, defect memory, merge across supervisors, ADK orchestration, evaluation (~28 h, highest risk) |
+| S2 Capture and platform | M2: ___ | Repo, cloud and deploy, app shell, QR, video, upload, `/process`, frames, retries, `/alerts` idle-equipment rule (~28 h, front-loaded) |
+| S3 Records | M3: ___ | Roles, rules, seed, review screen, `/confirm`, pay sheet, audit log, admin unlock (~24 h) |
+| S4 Dashboard and outputs | M4: ___ | Admin setup page, dashboard, diary, defects with before/after, Reporter agent (`engine/reporter/`), `/reports`, PDF, WhatsApp links (~25 h) |
+
+Demo video, filming, supervisor interview and submission are shared team work. If Gemini struggles with Singlish, M2 pairs with M1 on Monday.
 
 ## Responsible AI (non-negotiable)
 

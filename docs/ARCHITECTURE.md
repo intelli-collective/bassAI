@@ -18,7 +18,7 @@ Data        │        Firestore + Storage: each slice writes only its own docs 
 ```
 
 - Screens call only their own routes (C5). Screens may read Firestore directly (live status, lists) but write only through routes.
-- Only `process.py` and `outputs.py` call the engine (C1). Only the engine calls Gemini.
+- Only `process.py`, `outputs.py` and `alerts.py` call the engine (C1). Only code inside `engine/` calls Gemini.
 - `records.py` is the only writer of official records.
 
 ## Data flow (one capture)
@@ -28,7 +28,7 @@ Data        │        Firestore + Storage: each slice writes only its own docs 
 3. Supervisor reviews items beside frames; confirms, edits or rejects; app calls `POST /captures/{pid}/{cid}/confirm` → attendance, defects, equipment use, audit → status `confirmed`.
 4. Engineer opens the dashboard; `POST /projects/{pid}/reports` merges the day (`engine.merge_day`) and writes the report (`engine.write_report`) and PDF.
 5. `POST /projects/{pid}/paysheet?week=` builds pay by code; WhatsApp links use `engine.worker_message`.
-6. `POST /projects/{pid}/alerts/run` runs the idle-equipment rule; `engine.alert_text` words it.
+6. `POST /projects/{pid}/alerts/run` (S2) runs the idle-equipment rule; `engine.alert_text` (S4) words it.
 
 ## Agents (inside engine/)
 
@@ -36,7 +36,7 @@ Data        │        Firestore + Storage: each slice writes only its own docs 
 | --- | --- |
 | Site Analyst | Video + audio → analysis JSON (C2), IDs from enums, timestamps |
 | Verifier | Said vs seen, roster match, unmatched names, confidence, open-defect status, merge across supervisors |
-| Reporter | Engineer diary, owner summary, WhatsApp text, alert text |
+| Reporter (M4, `engine/reporter/`) | Engineer diary, owner summary, WhatsApp text, alert text |
 
 ## Fallback mode
 

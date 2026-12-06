@@ -1,4 +1,4 @@
-// S3 (M3): project setup: zones (printable QR), roster with daily rates, equipment, user roles.
+// S4 (M4): project setup: zones (printable QR), roster with daily rates, equipment, user roles.
 export default function AdminPage() {
   return (
     <section>

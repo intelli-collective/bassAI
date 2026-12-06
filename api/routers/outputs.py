@@ -1,18 +1,16 @@
-"""S4 (M4): reports, alerts, worker messages."""
+"""S4 (M4): reports, worker messages."""
 import urllib.parse
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from pydantic import BaseModel
 
 import engine
-from engine.models import Alert, CaptureAnalysis, DayRecords, PayRow, Worker
+from engine.models import CaptureAnalysis, DayRecords, PayRow, Worker
 from api.common.auth import UidDep, require
 from api.common.db import ok, project_ref
 
 router = APIRouter(tags=["S4 outputs"])
-
-IDLE_DAYS = 3
 
 
 class ReportBody(BaseModel):
@@ -42,30 +40,6 @@ def make_report(pid: str, body: ReportBody, uid: str = UidDep):
     ref.set({"date": body.date, "audience": body.audience, "language": body.language, "markdown": md, "pdfPath": None, "createdAt": datetime.now(timezone.utc)})
     # PDF: the dashboard prints the rendered markdown (browser print). Server-side PDF is a production item.
     return ok({"reportId": ref.id, "pdfPath": None})
-
-
-class AlertsBody(BaseModel):
-    date: str
-
-
-@router.post("/projects/{pid}/alerts/run")
-def run_alerts(pid: str, body: AlertsBody, uid: str = UidDep):
-    require(pid, uid, "engineer")
-    p = project_ref(pid)
-    today = date.fromisoformat(body.date)
-    out = []
-    for e in p.collection("equipment").where("ownership", "==", "rented").stream():
-        d = e.to_dict()
-        if not d.get("lastUsedDate"):
-            continue
-        idle = (today - date.fromisoformat(d["lastUsedDate"])).days
-        if idle >= IDLE_DAYS:
-            cost = idle * int(d.get("dailyRate", 0))      # computed by code
-            alert = Alert(kind="idle_equipment", ref_id=e.id, facts={"name": d["name"], "idle_days": idle, "cost_lkr": cost})
-            msg = engine.alert_text(alert)
-            p.collection("alerts").document(f"idle_{e.id}_{body.date}").set({"kind": "idle_equipment", "refId": e.id, "message": msg, "createdAt": datetime.now(timezone.utc), "dismissed": False})
-            out.append({"equipmentId": e.id, "idleDays": idle, "costLkr": cost, "message": msg})
-    return ok({"alerts": out})
 
 
 @router.get("/projects/{pid}/workers/{wid}/message")
