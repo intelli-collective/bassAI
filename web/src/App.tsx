@@ -1,6 +1,6 @@
 // Route groups, one per slice. Shell owned by M2; add routes only inside your own group.
 import { Link, Route, Routes } from "react-router-dom";
-import { AuthGate } from "./shared/AuthGate";
+import { AuthGate } from "./shared/auth/AuthGate";
 import CapturePage from "./capture/CapturePage";
 import ReviewPage from "./review/ReviewPage";
 import AdminPage from "./admin/AdminPage";
