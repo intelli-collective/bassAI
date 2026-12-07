@@ -69,6 +69,56 @@ def confirm(pid: str, cid: str, body: ConfirmBody, uid: str = UidDep):
     return ok(counts)
 
 
+@router.post("/captures/{pid}/{cid}/admin-unlock")
+def admin_unlock(pid: str, cid: str, body: ConfirmBody, uid: str = UidDep):
+    """Engineer/admin override: confirm or reject items without supervisor role."""
+    require(pid, uid, "engineer", "admin")
+    p = project_ref(pid)
+    cap_ref = p.collection("captures").document(cid)
+    cap = cap_ref.get().to_dict()
+    counts = {"attendance": 0, "defectsOpened": 0, "defectsFixed": 0}
+
+    for r in body.items:
+        item_ref = cap_ref.collection("items").document(r.itemId)
+        item = item_ref.get().to_dict()
+        before_state = item.get("reviewState")
+        item_ref.update({"reviewState": r.reviewState, "editedData": r.editedData, "adminUnlockedBy": uid})
+        if r.reviewState == "rejected":
+            continue
+        d = r.editedData or item["data"]
+        kind = item["type"]
+
+        if kind == "attendance":
+            doc_id = f"{cap['date']}_{d['worker_id']}"
+            p.collection("attendance").document(doc_id).set({
+                "workerId": d["worker_id"], "date": cap["date"], "status": d["status"],
+                "captureId": cid, "confirmedBy": uid,
+            })
+            counts["attendance"] += 1
+        elif kind == "defect":
+            ref = p.collection("defects").document()
+            ref.set({
+                "zoneId": cap["zoneId"], "description": d["description"], "status": "open",
+                "assignedWorkerId": d.get("assigned_worker_id"),
+                "photos": [{"captureId": cid, "framePath": item.get("framePath"), "date": cap["date"]}],
+                "openedAt": cap["date"], "fixedAt": None,
+            })
+            counts["defectsOpened"] += 1
+        elif kind == "previous_defect" and d["status"] == "fixed":
+            ref = p.collection("defects").document(d["defect_id"])
+            before = ref.get().to_dict()
+            photos = (before or {}).get("photos", []) + [{"captureId": cid, "framePath": item.get("framePath"), "date": cap["date"]}]
+            ref.update({"status": "fixed", "fixedAt": cap["date"], "photos": photos})
+            counts["defectsFixed"] += 1
+        elif kind == "equipment" and d.get("used_today"):
+            p.collection("equipment").document(d["equipment_id"]).update({"lastUsedDate": cap["date"]})
+
+        audit.log(pid, uid, f"admin_unlock:{kind}", f"captures/{cid}/items/{r.itemId}", {"reviewState": before_state, "data": item["data"]}, {"reviewState": r.reviewState, "data": d})
+
+    cap_ref.update({"status": "confirmed", "updatedAt": datetime.now(timezone.utc), "adminUnlockedBy": uid})
+    return ok(counts)
+
+
 @router.post("/projects/{pid}/paysheet")
 def paysheet(pid: str, week: str, uid: str = UidDep):
     """Pay by code: days = full + 0.5 * half; amount = days * dailyRate."""
