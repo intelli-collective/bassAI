@@ -5,13 +5,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import cv2
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from firebase_admin import firestore
 
 import engine
 from engine.models import CaptureMedia
 from api.common.auth import UidDep, require
 from api.common.context import project_context
-from api.common.db import bucket, ok, project_ref
+from api.common.db import bucket, db, ok, project_ref
 
 router = APIRouter(tags=["S2 capture"])
 
@@ -47,15 +48,37 @@ def _sharpest_frame(video: Path, t: int, out: Path) -> bool:
     return best is not None
 
 
+@firestore.transactional
+def _claim_capture(transaction, cap_ref, uid: str, role: str, video_path: str):
+    cap = cap_ref.get(transaction=transaction).to_dict()
+    if cap is None:
+        raise HTTPException(404, "Capture not found")
+    if role != "admin" and cap.get("supervisorUid") != uid:
+        raise HTTPException(403, "This capture belongs to another supervisor")
+    if cap.get("status") not in ("uploaded", "failed"):
+        raise HTTPException(409, "This capture is already being processed or reviewed")
+    if cap.get("videoPath") != video_path:
+        raise HTTPException(409, "Finish uploading the walkthrough before processing")
+
+    transaction.update(cap_ref, {
+        "status": "processing", "error": None, "updatedAt": datetime.now(timezone.utc),
+    })
+    return cap
+
+
 @router.post("/captures/{pid}/{cid}/process")
 def process_capture(pid: str, cid: str, uid: str = UidDep):
-    require(pid, uid, "supervisor")
+    role = require(pid, uid, "supervisor")
     cap_ref = project_ref(pid).collection("captures").document(cid)
-    cap = cap_ref.get().to_dict()
-    cap_ref.update({"status": "processing", "error": None, "updatedAt": datetime.now(timezone.utc)})
+    video_path = f"projects/{pid}/captures/{cid}/video.mp4"
+    cap = _claim_capture(db().transaction(), cap_ref, uid, role, video_path)
+
     try:
-        video_path = cap["videoPath"]
-        gs_uri = f"gs://{bucket().name}/{video_path}"
+        media_bucket = bucket()
+        blob = media_bucket.blob(video_path)
+        if not blob.exists():
+            raise HTTPException(409, "The uploaded walkthrough is missing from Storage")
+        gs_uri = f"gs://{media_bucket.name}/{video_path}"
         ctx = project_context(pid, cap["zoneId"])
         analysis = engine.analyze(CaptureMedia(video_uri=gs_uri), ctx)
 
@@ -72,21 +95,18 @@ def process_capture(pid: str, cid: str, uid: str = UidDep):
                 })
                 written.append((doc.id, d.get("timestamp")))
 
-        # Evidence frames for items with a timestamp (skipped in mock mode if the video is missing).
         with tempfile.TemporaryDirectory() as tmp:
             local = Path(tmp) / "video.mp4"
-            blob = bucket().blob(video_path)
-            if blob.exists():
-                blob.download_to_filename(str(local))
-                for item_id, ts in written:
-                    t = _secs(ts)
-                    if t is None:
-                        continue
-                    out = Path(tmp) / f"{item_id}.jpg"
-                    if _sharpest_frame(local, t, out):
-                        path = f"projects/{pid}/captures/{cid}/frames/{item_id}.jpg"
-                        bucket().blob(path).upload_from_filename(str(out), content_type="image/jpeg")
-                        items_ref.document(item_id).update({"framePath": path})
+            blob.download_to_filename(str(local))
+            for item_id, ts in written:
+                t = _secs(ts)
+                if t is None:
+                    continue
+                out = Path(tmp) / f"{item_id}.jpg"
+                if _sharpest_frame(local, t, out):
+                    path = f"projects/{pid}/captures/{cid}/frames/{item_id}.jpg"
+                    media_bucket.blob(path).upload_from_filename(str(out), content_type="image/jpeg")
+                    items_ref.document(item_id).update({"framePath": path})
 
         cap_ref.update({"status": "ready", "aiOutput": analysis.model_dump(), "updatedAt": datetime.now(timezone.utc)})
         return ok({"status": "ready", "itemCount": len(written)})
