@@ -1,7 +1,8 @@
 # S2 Capture and platform status
-Owner: M2 · Last updated: 2026-12-07 21:32
+Owner: M2 · Last updated: 2026-12-07 22:07
 
 ## Done
+- Branded responsive email/password sign-in, password recovery, and sign-out confirmation.
 - Slice 1 capture screen, MP4 preview, resumable upload and live status.
 - Persist the Storage path before processing. Claim captures atomically and publish pending review items.
 

@@ -1,0 +1,72 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("./dm-sans-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+.auth-layout,
+.auth-session {
+  --auth-ink: #18241f;
+  --auth-muted: #596961;
+  --auth-green: #215a4b;
+  --auth-border: #dce5df;
+  color: var(--auth-ink);
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.auth-layout { display: grid; min-height: 100vh; min-height: 100svh; background: white; }
+.auth-panel { display: flex; flex-direction: column; min-width: 0; padding: 26px 24px 48px; }
+.auth-brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 750; }
+.auth-brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--auth-green); color: white; }
+.auth-brand-mark svg { width: 21px; height: 21px; }
+.auth-content { width: 100%; max-width: 352px; margin: clamp(48px, 14vh, 119px) auto 0; }
+.auth-content h1 { margin: 0; font-size: clamp(1.7rem, 7.8vw, 1.95rem); font-weight: 750; line-height: 1.16; letter-spacing: -.035em; }
+.auth-description { margin-top: 14px; font-size: 14px; line-height: 1.55; color: var(--auth-muted); }
+.auth-content [role="status"]:not(.auth-success) { margin-top: 20px; color: var(--auth-muted); }
+.auth-cover { display: none; }
+.auth-form { display: grid; gap: 16px; margin-top: 34px; }
+.auth-field { display: grid; gap: 6px; min-width: 0; }
+.auth-field-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.auth-field label, .auth-field-heading a { font-size: 13px; font-weight: 700; }
+.auth-field-heading a { color: var(--auth-green); }
+.auth-session button:hover, .auth-field-heading a:hover { text-decoration: underline; }
+.auth-field input, .auth-button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid var(--auth-border);
+  border-radius: 8px;
+  background: white;
+  color: var(--auth-ink);
+  font-size: 14px;
+}
+.auth-field input::placeholder { color: var(--auth-muted); }
+.auth-button { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; text-align: center; cursor: pointer; }
+.auth-primary { border-color: var(--auth-green); background: var(--auth-green); color: white; }
+.auth-primary:hover:not(:disabled) { background: #19493d; }
+.auth-button:disabled { opacity: .65; cursor: wait; }
+.auth-layout :focus-visible, .auth-session :focus-visible { outline: 2px solid var(--auth-green); outline-offset: 3px; }
+.auth-error { padding: 10px 12px; border-radius: 8px; background: #f7e6e8; color: #a33139; font-size: 14px; }
+.auth-success { display: flex; align-items: center; gap: 10px; padding: 13px 12px; border-radius: 8px; background: #e2f0e9; color: var(--auth-green); font-size: 14px; font-weight: 700; }
+.auth-divider { display: flex; align-items: center; gap: 9px; color: var(--auth-muted); font-size: 13px; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--auth-border); }
+
+.auth-session { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 8px 14px; font-size: 13px; overflow-wrap: anywhere; }
+.auth-session > button { color: var(--auth-green); font-weight: 700; cursor: pointer; }
+.auth-confirm { margin: auto; max-width: min(380px, calc(100% - 32px)); padding: 22px; border: 1px solid var(--auth-border); border-radius: 12px; background: white; color: var(--auth-ink); }
+.auth-confirm::backdrop { background: rgb(24 36 31 / 46%); }
+.auth-confirm h2 { font-size: 21px; font-weight: 750; }
+.auth-confirm p { margin-top: 8px; }
+.auth-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+
+@media (min-width: 768px) {
+  .auth-layout { grid-template-columns: 1fr 1fr; }
+  .auth-panel { padding: 34px 40px 56px; }
+  .auth-content { margin-top: clamp(52px, 18.4vh, 155px); }
+  .auth-content h1 { font-size: 35px; }
+  .auth-cover { display: block; position: relative; min-width: 0; background: #e2f0e9; }
+  .auth-cover img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+}
