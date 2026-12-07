@@ -23,4 +23,4 @@ Owner: M3 · Last updated: 2026-12-07 09:45
 - S1: analysis schema (C2) for item types
 
 ## Contract changes requested
-- None yet
+- C3: add `vocabulary` field to `projects/{pid}` (engine context)
