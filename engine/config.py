@@ -12,9 +12,17 @@ FIXTURES = CONTRACTS / "fixtures"
 SCHEMA_PATH = CONTRACTS / "analysis.schema.json"
 
 MOCK_AI = os.getenv("MOCK_AI", "true").lower() == "true"
+USE_ADK = os.getenv("USE_ADK", "true").lower() == "true"
 GEMINI_BACKEND = os.getenv("GEMINI_BACKEND", "vertex")  # vertex | studio
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
 GEMINI_MODEL_HARD = os.getenv("GEMINI_MODEL_HARD", "gemini-pro-latest")
 GOOGLE_CLOUD_PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", "")
 GOOGLE_CLOUD_LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION", "asia-south1")
+FIREBASE_STORAGE_BUCKET = os.getenv("FIREBASE_STORAGE_BUCKET", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+
+GEMINI_TIMEOUT_SECONDS = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "120"))
+FILE_UPLOAD_POLL_SECONDS = float(os.getenv("FILE_UPLOAD_POLL_SECONDS", "2.0"))
+FILE_UPLOAD_TIMEOUT_SECONDS = float(os.getenv("FILE_UPLOAD_TIMEOUT_SECONDS", "120"))
+DROP_LOW_CONFIDENCE_AI_OBSERVED = os.getenv("DROP_LOW_CONFIDENCE_AI_OBSERVED", "false").lower() == "true"
+SENTINEL_NONE = "NONE"
