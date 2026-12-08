@@ -88,7 +88,7 @@ export function SignIn({ returnTo }: { returnTo?: string }) {
   }
 
   return (
-    <AuthLayout title="Sign in to Baas.ai" description="Use your work email to access your projects.">
+    <AuthLayout title="Sign in to SiteSync" description="Use your work email to access your projects.">
       <form className="auth-form" onSubmit={signIn}>
         <div className="auth-field">
           <label htmlFor="sign-in-email">Email address</label>
@@ -138,7 +138,7 @@ function ForgotPassword({ returnTo }: { returnTo?: string }) {
   }
 
   return (
-    <AuthLayout title="Forgot password" description="Enter the work email you use for Baas.ai.">
+    <AuthLayout title="Forgot password" description="Enter the work email you use for SiteSync.">
       <form className="auth-form" onSubmit={sendReset}>
         <div className="auth-field">
           <label htmlFor="reset-email">Email address</label>
@@ -231,7 +231,7 @@ export function AuthScreen({ returnTo }: { returnTo?: string }) {
     case authPaths.checkEmail:
       return (
         <AuthLayout title="Check your email"
-          description="If this email is linked to a Baas.ai account, you’ll receive a link to reset your password.">
+          description="If this email is linked to a SiteSync account, you’ll receive a link to reset your password.">
           <div className="auth-form"><BackToSignIn returnTo={returnTo} /></div>
         </AuthLayout>
       );

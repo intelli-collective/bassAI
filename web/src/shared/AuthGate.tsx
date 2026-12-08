@@ -15,7 +15,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         className="mx-auto mt-16 flex max-w-xs flex-col gap-2"
         onSubmit={(e) => { e.preventDefault(); signInWithEmailAndPassword(auth, email, password); }}
       >
-        <h1 className="text-xl font-semibold">Baas.ai</h1>
+        <h1 className="text-xl font-semibold">SiteSync</h1>
         <input className="rounded border p-2" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className="rounded border p-2" placeholder="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <button className="rounded bg-gray-800 p-2 text-white">Sign in</button>

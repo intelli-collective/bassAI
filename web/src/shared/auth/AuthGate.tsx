@@ -54,7 +54,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => onAuthStateChanged(auth, setUser), []);
 
   if (user === undefined) {
-    return <AuthLayout title="Opening Baas.ai"><p role="status">Checking your session…</p></AuthLayout>;
+    return <AuthLayout title="Opening SiteSync"><p role="status">Checking your session…</p></AuthLayout>;
   }
 
   const isPublicPath = publicPaths.has(location.pathname);
