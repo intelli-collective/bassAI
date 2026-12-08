@@ -1,0 +1,73 @@
+/* Shared (add-only): app frame. Team colours from docs/design/FOUNDATIONS.md. */
+:root { --rail-w: 244px; }
+/* Grey workspace only behind the signed-in app (sign-in screens keep their own white layout). */
+.app-rail ~ main { background: #f6f8f7; }
+
+.app-rail, .app-rail * { font-family: "DM Sans", "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", system-ui, sans-serif; }
+.app-rail {
+  position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--rail-w);
+  display: flex; flex-direction: column; gap: 18px; padding: 18px 14px 14px;
+  background: #fff; border-right: 1px solid #dce5df;
+  font-family: "DM Sans", system-ui, sans-serif; color: #18241f; overflow-y: auto;
+}
+.app-rail ~ main { margin-left: var(--rail-w); min-height: 100vh; }
+.app-rail-top { padding: 0 6px; }
+.app-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+/* Brand mark: a floor slab on two columns, drawn in CSS. */
+.app-brand-mark { position: relative; width: 26px; height: 22px; border-radius: 4px; background: #215a4b; box-shadow: inset 0 -5px 0 #18241f; flex: none; }
+.app-brand-mark::before, .app-brand-mark::after { content: ""; position: absolute; bottom: 5px; width: 4px; height: 11px; background: #e2f0e9; border-radius: 1px; }
+.app-brand-mark::before { left: 5px; } .app-brand-mark::after { right: 5px; }
+.app-project { margin-top: 12px; padding: 8px 10px; border-radius: 8px; background: #f6f8f7; font-size: 13px; font-weight: 600; color: #18241f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.app-nav { display: flex; flex-direction: column; gap: 14px; }
+.app-nav-title { padding: 0 10px 4px; font-size: 12px; color: #596961; }
+.app-nav-link {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  font-size: 14px; color: #3c4a44; transition: background-color 150ms ease, color 150ms ease;
+}
+.app-nav-link svg { color: #7a8a82; flex: none; transition: color 150ms ease; }
+.app-nav-link:hover { background: #f6f8f7; color: #18241f; }
+.app-nav-link.is-active { background: #e2f0e9; color: #215a4b; font-weight: 600; }
+.app-nav-link.is-active svg { color: #215a4b; }
+.app-nav-link.is-active::before { content: ""; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #215a4b; }
+.app-nav-link:active { transform: scale(0.98); }
+.app-nav-link:focus-visible, .app-brand:focus-visible { outline: 2px solid #215a4b; outline-offset: 2px; }
+.app-lang { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; font-size: 12px; color: #596961; }
+.app-lang select { min-height: 32px; padding: 0 8px; border: 1px solid #dce5df; border-radius: 8px; background: #fff; color: #18241f; font-size: 13px; }
+.app-lang select:focus-visible { outline: 2px solid #215a4b; outline-offset: 2px; }
+.app-role { margin-top: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px 56px; font-size: 12px; color: #596961; text-transform: none; }
+.app-role-dot { width: 8px; height: 8px; border-radius: 99px; background: #2f8f6f; }
+
+/* AuthGate's session controls (email + sign out) sit at the bottom of the rail. */
+.auth-session {
+  position: fixed; left: 0; bottom: 0; z-index: 31; width: var(--rail-w); box-sizing: border-box;
+  justify-content: space-between !important; padding: 12px 22px !important; border-top: 1px solid #dce5df; background: #fff;
+}
+.auth-session > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; color: #596961; }
+
+.app-loading { padding: 24px; color: #596961; font-size: 14px; }
+.app-blocked { max-width: 480px; margin: 48px auto; padding: 24px; border: 1px solid #dce5df; border-radius: 12px; background: #fff; animation: baas-shell-pop 220ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.app-blocked h1 { font-size: 20px; font-weight: 600; color: #18241f; }
+.app-blocked p { margin-top: 6px; color: #596961; font-size: 14px; }
+.app-blocked-link { display: inline-flex; margin-top: 16px; min-height: 40px; align-items: center; padding: 0 16px; border-radius: 8px; background: #215a4b; color: #fff; font-size: 14px; font-weight: 500; }
+@keyframes baas-shell-pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+/* Phones and small tablets: top bar with brand + sign out, then one scrolling row of links. */
+@media (max-width: 900px) {
+  .app-rail { position: sticky; inset: auto; top: 0; width: auto; height: auto; flex-direction: column; gap: 0; padding: 0; border-right: 0; border-bottom: 1px solid #dce5df; overflow: visible; }
+  .app-rail ~ main { margin-left: 0; }
+  .app-rail-top { display: flex; align-items: center; min-height: 52px; padding: 0 14px; }
+  .app-project, .app-nav-title, .app-role { display: none; }
+  .app-lang { position: absolute; top: 10px; right: 84px; margin: 0; padding: 0; z-index: 32; }
+  .auth-session > span { display: none; }
+  .app-lang > span { display: none; }
+  .app-nav { flex-direction: row; gap: 4px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; }
+  .app-nav::-webkit-scrollbar { display: none; }
+  .app-nav-group { display: contents; }
+  .app-nav-link { white-space: nowrap; padding: 7px 10px; font-size: 13px; }
+  .app-nav-link.is-active::before { display: none; }
+  .auth-session { top: 0; bottom: auto; left: auto; right: 0; width: auto; min-height: 52px; border-top: 0; background: transparent; padding: 0 14px !important; gap: 10px; }
+  .auth-session > span { max-width: 38vw; }
+}
+@media (prefers-reduced-motion: reduce) { .app-blocked { animation: none; } .app-nav-link:active { transform: none; } }
+@media print { .app-rail, .auth-session { display: none !important; } .app-rail ~ main { margin-left: 0 !important; } .app-rail ~ main { background: #fff; } }
