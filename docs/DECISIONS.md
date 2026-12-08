@@ -17,3 +17,11 @@ Decision: Use the existing Firebase Auth instance and serve the branded email ac
 Why: The app can use the existing seeded credentials and hosted auth infrastructure while keeping password reset codes and password policy in Firebase.
 
 Who: M2.
+
+## 2026-12-07 · Keep S1 "did you mean" hints in `unmatched_names` and use ADK with direct fallback
+
+Decision: Keep `contracts/analysis.schema.json` at `v1.0.0` and format RapidFuzz roster suggestions directly inside `unmatched_names` strings (e.g. `Saman (did you mean: Chamara (W-05)?)`). Run `engine.analyze()` via Google ADK `SequentialAgent` (`site_analyst` -> `verifier`) when `USE_ADK=true`, automatically falling back to `pipeline.analyze_direct()` on ADK orchestration errors while propagating `EngineError` directly.
+
+Why: Avoids breaking S2/S3/S4 schemas before integration and ensures `/captures/{pid}/{cid}/process` never stalls if ADK encounters a runtime issue.
+
+Who: M1.
