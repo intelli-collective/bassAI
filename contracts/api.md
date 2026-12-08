@@ -16,6 +16,6 @@ Error: `{ "ok": false, "data": null, "error": { "code": "string", "message": "st
 | `POST /projects/{pid}/paysheet?week=YYYY-MM-DD` | S3 | | Builds the week's pay sheet by code | `{ "weekId", "total" }` |
 | `POST /projects/{pid}/reports` | S4 | `{ "date", "audience", "language" }` | Merges the day, writes the report and PDF | `{ "reportId", "pdfPath" }` |
 | `POST /projects/{pid}/alerts/run` | S2 | `{ "date" }` | Idle-equipment rule (rented, unused 3+ days) | `{ "alerts": [ ... ] }` |
-| `GET /projects/{pid}/workers/{wid}/message?week=` | S4 | | WhatsApp text and wa.me link | `{ "text", "link" }` |
+| `GET /projects/{pid}/workers/{wid}/message?week=&lang=` | S4 | | WhatsApp text and wa.me link. Optional `lang` = `si` (default) or `en` | `{ "text", "link" }` |
 
 Long work runs inside the request for the hackathon (Cloud Run timeout 300 s). Clients watch `captures/{cid}.status` in Firestore.
