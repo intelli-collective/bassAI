@@ -4,6 +4,7 @@ from __future__ import annotations
 from google.adk.agents import LlmAgent
 from google.adk.models.google_llm import Gemini
 from google.adk.tools import ToolContext
+from google.genai import Client
 
 from .. import config, gemini, verifier as verifier_mod
 from ..models import CaptureAnalysis, ProjectContext
@@ -14,6 +15,7 @@ def build_verifier_agent(
     *,
     model_name: str | None = None,
     error_holder: list[Exception] | None = None,
+    adk_client: Client | None = None,
 ) -> LlmAgent:
     """Create the ADK Verifier LlmAgent with deterministic tools over ProjectContext."""
     chosen_model = model_name or config.GEMINI_MODEL
@@ -61,7 +63,7 @@ def build_verifier_agent(
     return LlmAgent(
         name="verifier",
         description="Verifies Site Analyst JSON against project IDs, roster aliases, and Responsible AI rules.",
-        model=Gemini(model=chosen_model, client=gemini.client()),
+        model=Gemini(model=chosen_model, client=adk_client or gemini.client()),
         instruction=(
             "You are the Verifier for Baas.ai. "
             "Call `verify_current_analysis` to enforce ID grounding, Responsible AI rules, "
