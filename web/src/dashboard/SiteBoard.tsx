@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { collection } from "firebase/firestore";
 import { db, PROJECT_ID } from "../shared/firebase";
-import type { DefectDoc } from "../shared/types";
+import type { DefectDoc, Role } from "../shared/types";
 import { daysBetween, today } from "./dates";
 import { useLiveQuery } from "./live";
 import { loadConfirmedItems, type ConfirmedItem } from "./records";
@@ -58,7 +58,7 @@ function useFirstVisit(key: string): boolean {
 /** Ground floor first; gaps shrink as the building rises (non-uniform stagger, total under ~300ms). */
 const riseDelay = (k: number) => Math.round(Math.min(300, 70 * k - 6 * k * k));
 
-export default function SiteBoard() {
+export default function SiteBoard({ role }: { role: Role }) {
   const animate = useFirstVisit("baas.siteBoardSeen");
   const [refresh, setRefresh] = useState(0);
   const [items, setItems] = useState<{ data: ConfirmedItem[]; loading: boolean; error: string | null }>({ data: [], loading: true, error: null });
@@ -68,13 +68,13 @@ export default function SiteBoard() {
   useEffect(() => {
     let live = true;
     setItems((s) => ({ ...s, loading: true }));
-    loadConfirmedItems(["work"], LOOKBACK_DAYS)
+    loadConfirmedItems(["work"], LOOKBACK_DAYS, role === "supervisor")
       .then((data) => live && setItems({ data, loading: false, error: null }))
       .catch((e: { code?: string; message: string }) => live && setItems({
         data: [], loading: false, error: e.code === "permission-denied" ? "Your role can't read site records." : e.message,
       }));
     return () => { live = false; };
-  }, [refresh]);
+  }, [refresh, role]);
 
   const blocks = useMemo(() => {
     const now = today();

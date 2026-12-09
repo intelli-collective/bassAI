@@ -1,6 +1,7 @@
 // S4 (M4): materials and equipment status, built from CONFIRMED review items only (read-only).
 // Materials: the latest status the supervisors confirmed for each material (running low, out, delivered...).
 // Quantities stay exactly as spoken ("about 5 bags"); nothing is calculated or estimated by the AI.
+import { confirmedCapturesQuery } from "./records";
 import { t } from "../shared/i18n";
 import { useEffect, useState } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
@@ -25,7 +26,7 @@ const STATUS: Record<MaterialStatus, { label: string; tone: "error" | "review" |
 };
 
 /** Reads confirmed captures of the last 14 days and keeps the newest confirmed status per material. */
-function useMaterials(enabled: boolean, refresh: number) {
+function useMaterials(enabled: boolean, refresh: number, onlyMine: boolean) {
   const [state, setState] = useState<{ rows: MaterialRow[]; loading: boolean; error: string | null }>({ rows: [], loading: true, error: null });
 
   useEffect(() => {
@@ -37,7 +38,7 @@ function useMaterials(enabled: boolean, refresh: number) {
         const from = new Date();
         from.setDate(from.getDate() - LOOKBACK_DAYS);
         const fromIso = isoLocal(from);
-        const caps = await getDocs(query(collection(db, "projects", PROJECT_ID, "captures"), where("status", "==", "confirmed")));
+        const caps = await getDocs(confirmedCapturesQuery(onlyMine));
         const recent = caps.docs.filter((c) => (c.data() as CaptureDoc).date >= fromIso);
         const latest = new Map<string, MaterialRow>();
         for (const c of recent) {
@@ -63,7 +64,7 @@ function useMaterials(enabled: boolean, refresh: number) {
       }
     })();
     return () => { live = false; };
-  }, [enabled, refresh]);
+  }, [enabled, refresh, onlyMine]);
 
   return state;
 }
@@ -71,7 +72,7 @@ function useMaterials(enabled: boolean, refresh: number) {
 export default function MaterialsPage({ role }: { role: Role }) {
   const [refresh, setRefresh] = useState(0);
   const canReadRecords = can(role, "engineer", "supervisor"); // owners can't read capture items (C6)
-  const materials = useMaterials(canReadRecords, refresh);
+  const materials = useMaterials(canReadRecords, refresh, role === "supervisor");
   const equipment = useLiveQuery<EquipmentDoc>(() => collection(db, "projects", PROJECT_ID, "equipment"), []);
   const zones = useLiveQuery<ZoneDoc>(() => collection(db, "projects", PROJECT_ID, "zones"), []);
   // Owners can't read capture items (C6): use the code-computed snapshot from the latest report instead.

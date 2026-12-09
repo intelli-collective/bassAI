@@ -1,5 +1,6 @@
 // S4 (M4): dashboard shell. Nested routes under /dashboard/* (App.tsx belongs to M2 and is not edited).
 import { t } from "../shared/i18n";
+import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { Role } from "../shared/types";
 import { can, useProject } from "./useProject";
@@ -12,6 +13,7 @@ import PayPage from "./PayPage";
 import ProgressPage from "./ProgressPage";
 import AlertsPage from "./AlertsPage";
 import InsightsPage from "./InsightsPage";
+import StatusPage from "./StatusPage";
 import TasksPage from "./TasksPage";
 import WalksPage from "./WalksPage";
 import MaterialsPage from "./MaterialsPage";
@@ -37,6 +39,7 @@ export default function DashboardPage() {
   const { pathname } = useLocation();
   const { loading, role, project, error } = useProject();
   const [lang] = useOutputLanguage();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); }, [pathname]);
 
   // App.tsx also renders this page at "/". Keep every dashboard URL under /dashboard.
   if (!pathname.startsWith("/dashboard")) return <Navigate to="/dashboard" replace />;
@@ -66,7 +69,8 @@ export default function DashboardPage() {
         <Route path="walks" element={<Only role={role} roles={["supervisor"]}><WalksPage /></Only>} />
         <Route path="tasks" element={<Only role={role} roles={["supervisor"]}><TasksPage /></Only>} />
         <Route path="insights" element={<Only role={role} roles={["engineer", "owner"]}><InsightsPage role={role} /></Only>} />
-        <Route path="site" element={<Only role={role} roles={["engineer", "supervisor"]}><SiteBoard /></Only>} />
+        <Route path="status" element={<Only role={role} roles={["engineer"]}><StatusPage /></Only>} />
+        <Route path="site" element={<Only role={role} roles={["engineer", "supervisor"]}><SiteBoard role={role} /></Only>} />
         <Route path="pay/slips" element={<Only role={role} roles={["engineer"]}><PaySlips /></Only>} />
         <Route path="materials" element={<MaterialsPage role={role} />} />
         <Route path="pay" element={<Only role={role} roles={["engineer"]}><PayPage /></Only>} />

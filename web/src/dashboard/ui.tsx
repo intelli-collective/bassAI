@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div className="baas-head mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-xl font-semibold text-[#18241F]">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-[#596961]">{subtitle}</p>}
@@ -54,10 +54,40 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 export const inputClass = "min-h-[40px] rounded-lg border border-[#DCE5DF] bg-white px-3 text-sm text-[#18241F] focus:border-[#215A4B] focus:outline-none";
 
 /** Loading, empty, error and access-denied states. */
+/** Grey placeholder shapes while data loads, so the page doesn't jump when it arrives. */
+export function Skeleton({ variant = "list", label }: { variant?: "list" | "cards" | "table" | "chart"; label?: string }) {
+  const rows = variant === "table" ? 5 : 3;
+  return (
+    <div role="status" aria-live="polite" className="baas-skeleton">
+      <span className="sr-only">{label ?? t("Loading…")}</span>
+      {variant === "cards" && <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="sk h-20 rounded-xl" />)}</div>}
+      {variant === "chart" && <div className="sk h-52 rounded-xl" />}
+      {(variant === "list" || variant === "table") && (
+        <div className="grid gap-2">
+          {Array.from({ length: rows }, (_, i) => (
+            <div key={i} className="flex items-center gap-3 rounded-xl border border-[#DCE5DF] bg-white p-4">
+              <div className="sk h-9 w-9 flex-none rounded-lg" />
+              <div className="grid flex-1 gap-2"><div className="sk h-3 rounded" style={{ width: `${70 - i * 12}%` }} /><div className="sk h-3 w-1/3 rounded" /></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function PageState({ kind, message }: { kind: "loading" | "empty" | "error"; message?: string }) {
-  const text = message ?? (kind === "loading" ? t("Loading…") : kind === "empty" ? t("Nothing here yet.") : t("Something went wrong."));
-  const tone = kind === "error" ? "border-[#F7E6E8] bg-[#F7E6E8] text-[#A33139]" : "border-[#DCE5DF] bg-white text-[#596961]";
-  return <div role={kind === "error" ? "alert" : "status"} className={`rounded-xl border p-4 text-sm ${tone}`}>{text}</div>;
+  if (kind === "loading") return <Skeleton label={message} />;
+  const text = message ?? (kind === "empty" ? t("Nothing here yet.") : t("Something went wrong."));
+  if (kind === "error") return <div role="alert" className="rounded-xl border border-[#F7E6E8] bg-[#F7E6E8] p-4 text-sm text-[#A33139]">{text}</div>;
+  return (
+    <div role="status" className="baas-empty flex items-center gap-3 rounded-xl border border-dashed border-[#C9D6CF] bg-white/60 p-5 text-sm text-[#596961]">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none text-[#9AA7A1]">
+        <path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7" />
+      </svg>
+      <span>{text}</span>
+    </div>
+  );
 }
 
 export function Notice({ tone, children }: { tone: "success" | "error"; children: ReactNode }) {

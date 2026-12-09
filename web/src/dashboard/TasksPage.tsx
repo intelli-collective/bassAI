@@ -3,7 +3,7 @@ import { t } from "../shared/i18n";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { collection } from "firebase/firestore";
-import { db, PROJECT_ID } from "../shared/firebase";
+import { auth, db, PROJECT_ID } from "../shared/firebase";
 import type { DefectDoc, WorkerDoc } from "../shared/types";
 import { useLiveQuery } from "./live";
 import { loadConfirmedItems, type ConfirmedItem } from "./records";
@@ -20,7 +20,7 @@ export default function TasksPage() {
 
   useEffect(() => {
     let live = true;
-    loadConfirmedItems(["task"], 7)
+    loadConfirmedItems(["task"], 7, auth.currentUser !== null)
       .then((data) => live && setTasks({ data: data.reverse(), loading: false, error: null }))
       .catch((e: { message: string }) => live && setTasks({ data: [], loading: false, error: e.message }));
     return () => { live = false; };

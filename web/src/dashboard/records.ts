@@ -1,6 +1,6 @@
 // S4 (M4): read CONFIRMED review items across recent captures (read-only; engineer and supervisor roles).
 import { collection, getDocs, query, where } from "firebase/firestore";
-import { db, PROJECT_ID } from "../shared/firebase";
+import { auth, db, PROJECT_ID } from "../shared/firebase";
 import type { CaptureDoc, ItemDoc, ItemType } from "../shared/types";
 import { isoLocal } from "./dates";
 
@@ -9,12 +9,22 @@ export interface ConfirmedItem {
   data: Record<string, unknown>; source: ItemDoc["source"]; framePath: string | null;
 }
 
-/** Items a supervisor confirmed or edited (edits win), from confirmed captures in the last `days` days. */
-export async function loadConfirmedItems(types: ItemType[], days: number): Promise<ConfirmedItem[]> {
+/** Confirmed captures the signed-in user may read. Supervisors may read only their own (C6 rules), so the
+ * query must ask for exactly that or Firestore rejects it. */
+export function confirmedCapturesQuery(onlyMine: boolean) {
+  const base = collection(db, "projects", PROJECT_ID, "captures");
+  return onlyMine
+    ? query(base, where("status", "==", "confirmed"), where("supervisorUid", "==", auth.currentUser?.uid ?? ""))
+    : query(base, where("status", "==", "confirmed"));
+}
+
+/** Items a supervisor confirmed or edited (edits win), from confirmed captures in the last `days` days.
+ * `onlyMine` = true for supervisors (their own walks only). */
+export async function loadConfirmedItems(types: ItemType[], days: number, onlyMine = false): Promise<ConfirmedItem[]> {
   const from = new Date();
   from.setDate(from.getDate() - days);
   const fromIso = isoLocal(from);
-  const caps = await getDocs(query(collection(db, "projects", PROJECT_ID, "captures"), where("status", "==", "confirmed")));
+  const caps = await getDocs(confirmedCapturesQuery(onlyMine));
   const recent = caps.docs.filter((c) => (c.data() as CaptureDoc).date >= fromIso);
   const out: ConfirmedItem[] = [];
   await Promise.all(recent.map(async (c) => {

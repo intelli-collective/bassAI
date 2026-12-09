@@ -174,3 +174,25 @@
 .plan-date.is-start { transform: none; }
 @keyframes plan-pulse { 0% { box-shadow: 0 0 0 2px #fff, 0 0 0 2px rgb(163 49 57 / 50%); } 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 12px rgb(163 49 57 / 0%); } }
 @media (prefers-reduced-motion: reduce) { .hbar-fill, .plan-row { animation: none; } .plan-dot.state-late { animation: none; } }
+
+
+/* ---------- Loading skeletons ---------- */
+.sk { background: linear-gradient(90deg, #eef2ef 0%, #f6f8f7 40%, #eef2ef 80%); background-size: 200% 100%; animation: sk-shimmer 1.2s linear infinite; }
+@keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.baas-skeleton { animation: baas-fade 200ms ease-out both; }
+
+/* ---------- Sticky page header on desktop (title + actions stay reachable while scrolling) ---------- */
+@media (min-width: 901px) {
+  .baas-head { position: sticky; top: 0; z-index: 6; margin-top: -24px; padding-top: 24px; padding-bottom: 10px;
+    background: linear-gradient(#f6f8f7 82%, rgb(246 248 247 / 0)); }
+}
+
+/* ---------- System status ---------- */
+.status-dot { width: 10px; height: 10px; border-radius: 999px; flex: none; box-shadow: 0 0 0 3px rgb(255 255 255), 0 0 0 4px #dce5df; }
+.status-row { animation: baas-pop 240ms var(--baas-ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
+  .status-row, .baas-skeleton { animation: none; }
+}
+@media print { .baas-head { position: static; background: none; } }
