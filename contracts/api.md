@@ -13,6 +13,7 @@ Error: `{ "ok": false, "data": null, "error": { "code": "string", "message": "st
 | `GET /health` | S2 | | Liveness | `{ "mock_ai": bool }` |
 | `POST /captures/{pid}/{cid}/process` | S2 | | Status `processing`, runs `analyze()`, writes items, cuts frames, status `ready` | `{ "status", "itemCount" }` |
 | `POST /captures/{pid}/{cid}/confirm` | S3 | `{ "items": [{ "itemId", "reviewState", "editedData"? }] }` | Applies review: attendance, defects, equipment, audit; status `confirmed` | `{ "attendance", "defectsOpened", "defectsFixed" }` |
+| `POST /captures/{pid}/{cid}/admin-unlock` | S3 | `{ "items": [{ "itemId", "reviewState", "editedData"? }] }` | Engineer/admin override: same as confirm but requires engineer/admin role | `{ "attendance", "defectsOpened", "defectsFixed" }` |
 | `POST /projects/{pid}/paysheet?week=YYYY-MM-DD` | S3 | | Builds the week's pay sheet by code | `{ "weekId", "total" }` |
 | `POST /projects/{pid}/reports` | S4 | `{ "date", "audience", "language" }` | Merges the day, writes the report and PDF | `{ "reportId", "pdfPath" }` |
 | `POST /projects/{pid}/alerts/run` | S2 | `{ "date" }` | Idle-equipment rule (rented, unused 3+ days) | `{ "alerts": [ ... ] }` |

@@ -25,3 +25,11 @@ Decision: Keep `contracts/analysis.schema.json` at `v1.0.0` and format RapidFuzz
 Why: Avoids breaking S2/S3/S4 schemas before integration and ensures `/captures/{pid}/{cid}/process` never stalls if ADK encounters a runtime issue.
 
 Who: M1.
+
+## 2026-12-09 · Apply S3 review decisions and record changes together
+
+Decision: Commit the review, its official record changes, and the audit entries in one Firestore transaction. Use the existing admin unlock route for engineer and admin corrections to confirmed captures. Keep the original finding available when an edit is saved.
+
+Why: A failed review can be retried without partial writes. Corrections update the official records used for pay, defect tracking, and equipment alerts.
+
+Who: M3.
