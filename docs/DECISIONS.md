@@ -33,3 +33,43 @@ Decision: Commit the review, its official record changes, and the audit entries 
 Why: A failed review can be retried without partial writes. Corrections update the official records used for pay, defect tracking, and equipment alerts.
 
 Who: M3.
+
+## 2026-12-08 · Reporter checks every number and falls back to code-written text
+
+Decision: `engine/reporter` gives Gemini only code-computed facts (counts, days, rates, amounts). A number guard rejects any output containing a number that is not in the facts, retries once with feedback, then uses a code-written template. Gemini failures also use the template. Video timestamps are removed from the report facts so their digits cannot pass the check. Reports are built only from confirmed or edited items. PDF is browser print; `pdfPath` stays null.
+
+Why: Pay and counts must never come from the model, and the demo must not break if Gemini is slow or out of quota.
+
+Who: M4.
+
+## 2026-12-08 · Output language chosen by the user; optional `lang` on the worker message route
+
+Decision: The app's screens stay English. On first opening the dashboard, the user picks the output language (English or Sinhala) for reports, WhatsApp messages and pay slips; it is stored per browser and changeable from the dashboard header. `GET /projects/{pid}/workers/{wid}/message` takes an optional `lang` (`si` default, `en`), so existing callers are unchanged. Added after the I3 contract freeze as an optional, backward-compatible parameter on an S4-owned route; team informed.
+
+Why: Engineers and owners may not read Sinhala; workers often prefer it. The user, not the code, should choose.
+
+Who: M4.
+
+## 2026-12-09 · Owner insights: report snapshot, AI decisions and optional milestones
+
+Decision: `POST /projects/{pid}/reports` also stores `snapshot` (zone states, attendance counts, short materials, idle rented equipment, open defects; all computed by code) and, for owner reports, `decisions` (2–3 suggested actions from `engine.reporter.owner_decisions`, number-guarded with a code template fallback). Owners can't read capture items, so their Insights page reads these report fields. Milestones are an optional, read-only `milestones` array on the project doc (`name`, `zoneId`, `due`, `doneAt`), added by the admin in Firebase for now. All additions are optional fields; no existing field changes.
+
+Why: The owner needs a decision-ready view against targets without access to raw site records or worker pay.
+
+Who: M4 (milestones field needs M3's OK as C3 owner).
+
+## 2026-12-09 · MOCK_AI outputs come from real records; Sinhala font bundled
+
+Decision: With `MOCK_AI=true`, `/reports` and `/workers/{wid}/message` use the S4 code templates on the real confirmed records and pay rows (in the chosen language) instead of the fixed fixtures, which always returned one English report and one worker's message. Real-AI behaviour is unchanged. Noto Sans Sinhala (OFL) is bundled in `web/src/dashboard/fonts/` instead of a Google Fonts import.
+
+Why: Demo and testing must show the actual data and the chosen language, online or offline.
+
+Who: M4.
+
+## 2026-12-09 · One language switch for screens and outputs; sidebar navigation
+
+Decision: The language setting (English or Sinhala, in the sidebar, chosen on first open) now changes the S4 screens, the sidebar and the outputs (reports, WhatsApp, slips). Strings live in `web/src/shared/si.ts` keyed by the English text; `t()` in `shared/i18n.ts` falls back to English. Navigation moved to a left rail (`shared/AppShell.tsx`) as in FOUNDATIONS.md; the dashboard tab bar was removed. Styling stays Tailwind; CSS files hold only fonts, keyframes, print rules and drawn shapes.
+
+Why: Users expected the whole app to follow the language choice; one menu instead of two.
+
+Who: M4 (shared files are add-only; App.tsx change agreed with M2).

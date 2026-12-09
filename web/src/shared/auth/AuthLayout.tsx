@@ -16,7 +16,7 @@ export function AuthLayout({ title, description, children }: {
               <path d="M4 21h16M6 21V4h12v17M10 8h4m-4 4h4m-4 9v-5h4v5" />
             </svg>
           </span>
-          Baas.ai
+          SiteSync
         </div>
         <section className="auth-content" aria-labelledby="auth-title">
           <h1 id="auth-title">{title}</h1>
