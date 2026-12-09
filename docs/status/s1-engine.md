@@ -1,12 +1,12 @@
 # S1 AI engine status
-Owner: M1 · Last updated: 2026-12-08 07:55
+Owner: M1 · Last updated: 2026-12-09 16:52
 
 ## Done
-- Hardened `schema_builder.py`, `gemini.py`, `site_analyst.md`, and `pipeline.py` (Singlish glossary, before/after defect memory, GCS/Studio media fallback & >15 MB Vertex staging guard, `.mov`/`.webm` MIME inference, video duration timestamp clamping, `GEMINI_MODEL_HARD` retry).
+- Hardened `schema_builder.py`, `gemini.py`, `site_analyst.md`, and `pipeline.py` (Singlish glossary, before/after defect memory with `gs://` + Storage-path + HTTPS image support, Cloud Run ADC project detection & `GEMINI_LOCATION`, >15 MB Vertex staging guard, duration timestamp clamping, `GEMINI_MODEL_HARD` retry).
 - Added `engine/verifier.py` (0 invented IDs, RapidFuzz `"did you mean"` hints, `ai_observed` medium cap & worker-name scrubbing, `ai_observed` vs `supervisor_said` deduplication, open-defect backfill).
-- Added `engine/merger.py` (deterministic + RapidFuzz + Gemini semantic cross-supervisor `merge_day()`).
-- Added ADK `SequentialAgent` orchestration in `engine/agents/` (`site_analyst`, `verifier`, `orchestrator`) with direct-pipeline fallback.
-- Upgraded `engine/eval/run_eval.py` (6 metrics, `--init-key`, `--validate-keys`), added `engine/eval/smoke.py`, and verified end-to-end ADK `Runner` + unit tests (28/28 `MOCK_AI=true`, 24/24 `MOCK_AI=false`).
+- Added `engine/merger.py` (zone-aware cross-supervisor `merge_day()` preserving distinct floor work while merging shared defects/attendance/equipment).
+- Added ADK `SequentialAgent` orchestration in `engine/agents/` (`site_analyst`, `verifier`, `orchestrator`) with loop-scoped async client cleanup and direct-pipeline fallback.
+- Upgraded `engine/eval/run_eval.py` (6 metrics, `--init-key`, `--validate-keys`), added `engine/eval/smoke.py`, and verified end-to-end ADK `Runner` + unit tests (31/31 `MOCK_AI=true`, 27/27 `MOCK_AI=false`).
 
 ## In progress
 - Live `MOCK_AI=false` Gemini smoke test and accuracy evaluation over narrated clips.

@@ -16,8 +16,14 @@ USE_ADK = os.getenv("USE_ADK", "true").lower() == "true"
 GEMINI_BACKEND = os.getenv("GEMINI_BACKEND", "vertex")  # vertex | studio
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
 GEMINI_MODEL_HARD = os.getenv("GEMINI_MODEL_HARD", "gemini-pro-latest")
-GOOGLE_CLOUD_PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT", "")
+GOOGLE_CLOUD_PROJECT = (
+    os.getenv("GOOGLE_CLOUD_PROJECT")
+    or os.getenv("GCLOUD_PROJECT")
+    or os.getenv("GCP_PROJECT")
+    or ""
+)
 GOOGLE_CLOUD_LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION", "asia-south1")
+GEMINI_LOCATION = os.getenv("GEMINI_LOCATION") or GOOGLE_CLOUD_LOCATION
 FIREBASE_STORAGE_BUCKET = os.getenv("FIREBASE_STORAGE_BUCKET", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 

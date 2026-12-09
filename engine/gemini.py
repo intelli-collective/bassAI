@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import time
 from typing import Callable, TypeVar
+from urllib.request import Request, urlopen
 
 from google import genai
 from google.genai import errors, types
@@ -17,22 +18,49 @@ _TRANSIENT_CODES = {408, 429, 500, 502, 503, 504}
 _INLINE_BYTE_LIMIT = 15 * 1024 * 1024
 
 
-@lru_cache(maxsize=4)
-def _client_for(backend: str, project: str, location: str, api_key: str) -> genai.Client:
+def _resolve_vertex_project(configured: str) -> str:
+    if configured:
+        return configured
+    try:
+        import google.auth
+
+        _, detected = google.auth.default()
+        if detected:
+            return str(detected)
+    except Exception:
+        pass
+    raise EngineError("quota", "GOOGLE_CLOUD_PROJECT is empty for GEMINI_BACKEND=vertex")
+
+
+def _build_client(backend: str, project: str, location: str, api_key: str) -> genai.Client:
     if backend == "vertex":
-        if not project:
-            raise EngineError("quota", "GOOGLE_CLOUD_PROJECT is empty for GEMINI_BACKEND=vertex")
-        return genai.Client(vertexai=True, project=project, location=location)
+        resolved_project = _resolve_vertex_project(project)
+        return genai.Client(vertexai=True, project=resolved_project, location=location)
     if not api_key:
         raise EngineError("quota", "GEMINI_API_KEY is empty for GEMINI_BACKEND=studio")
     return genai.Client(api_key=api_key)
+
+
+@lru_cache(maxsize=4)
+def _client_for(backend: str, project: str, location: str, api_key: str) -> genai.Client:
+    return _build_client(backend, project, location, api_key)
 
 
 def client() -> genai.Client:
     return _client_for(
         config.GEMINI_BACKEND,
         config.GOOGLE_CLOUD_PROJECT,
-        config.GOOGLE_CLOUD_LOCATION,
+        config.GEMINI_LOCATION,
+        config.GEMINI_API_KEY,
+    )
+
+
+def new_client() -> genai.Client:
+    """Return an uncached client for loop-scoped async ADK runs."""
+    return _build_client(
+        config.GEMINI_BACKEND,
+        config.GOOGLE_CLOUD_PROJECT,
+        config.GEMINI_LOCATION,
         config.GEMINI_API_KEY,
     )
 
@@ -142,8 +170,28 @@ def _download_gcs_to_studio(gs_uri: str, mime_type: str) -> types.Part:
         raise EngineError("invalid_media", f"Failed to fetch {gs_uri} for Studio backend: {exc}") from exc
 
 
+def _fetch_http_bytes(url: str, mime_type: str) -> types.Part:
+    """Download an HTTP/HTTPS reference image into inline Part bytes (capped at 15 MB)."""
+    try:
+        req = Request(url, headers={"User-Agent": "baas-ai-engine/1.0"})
+        with urlopen(req, timeout=10) as resp:
+            data = resp.read(_INLINE_BYTE_LIMIT + 1)
+            header_mime = resp.headers.get_content_type() if resp.headers else None
+        if len(data) > _INLINE_BYTE_LIMIT:
+            raise EngineError("invalid_media", f"Remote media {url} exceeds {_INLINE_BYTE_LIMIT} bytes")
+        resolved_mime = header_mime if header_mime and header_mime != "application/octet-stream" else mime_type
+        return types.Part.from_bytes(data=data, mime_type=resolved_mime)
+    except EngineError:
+        raise
+    except Exception as exc:
+        raise EngineError("invalid_media", f"Failed to fetch remote media {url}: {exc}") from exc
+
+
 def media_part(uri: str, mime_type: str) -> types.Part:
-    """Build a Gemini Part from gs:// or a local path across Vertex and AI Studio."""
+    """Build a Gemini Part from gs://, https://, or a local path across Vertex and AI Studio."""
+    if uri.startswith(("http://", "https://")):
+        return _fetch_http_bytes(uri, mime_type)
+
     if uri.startswith("gs://"):
         if config.GEMINI_BACKEND == "vertex":
             return types.Part.from_uri(file_uri=uri, mime_type=mime_type)

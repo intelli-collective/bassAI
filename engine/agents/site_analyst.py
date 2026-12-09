@@ -4,6 +4,7 @@ from __future__ import annotations
 from google.adk.agents import LlmAgent
 from google.adk.models.google_llm import Gemini
 from google.adk.tools import ToolContext
+from google.genai import Client
 
 from .. import config, gemini
 from ..models import CaptureAnalysis, CaptureMedia, ProjectContext
@@ -15,6 +16,7 @@ def build_site_analyst_agent(
     *,
     model_name: str | None = None,
     error_holder: list[Exception] | None = None,
+    adk_client: Client | None = None,
 ) -> LlmAgent:
     """Create the ADK LlmAgent that runs multimodal site walkthrough analysis."""
     chosen_model = model_name or config.GEMINI_MODEL
@@ -49,7 +51,7 @@ def build_site_analyst_agent(
     return LlmAgent(
         name="site_analyst",
         description="Extracts structured construction findings from walkthrough video/audio and defect before-photos.",
-        model=Gemini(model=chosen_model, client=gemini.client()),
+        model=Gemini(model=chosen_model, client=adk_client or gemini.client()),
         instruction=(
             "You are the Site Analyst orchestrator for Baas.ai. "
             "Immediately call the `run_site_analysis` tool once to analyze the walkthrough media, "
