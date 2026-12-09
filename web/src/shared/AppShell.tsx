@@ -17,7 +17,7 @@ export const ACCESS: Record<"capture" | "review" | "dashboard" | "setup", Role[]
   setup: ["engineer"],
 };
 
-type Icon = "walk" | "check" | "list" | "tasks" | "chart" | "building" | "book" | "summary" | "alert" | "box" | "pay" | "bell" | "cog";
+type Icon = "walk" | "check" | "list" | "tasks" | "chart" | "building" | "book" | "summary" | "alert" | "box" | "pay" | "bell" | "cog" | "pulse";
 interface Item { to: string; label: string; roles: Role[]; icon: Icon }
 const GROUPS: { title: string; items: Item[] }[] = [
   { title: "On site", items: [
@@ -40,6 +40,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   ] },
   { title: "Project", items: [
     { to: "/admin", label: "Project setup", roles: ["engineer"], icon: "cog" },
+    { to: "/dashboard/status", label: "System status", roles: ["engineer"], icon: "pulse" },
   ] },
 ];
 
@@ -57,6 +58,7 @@ const PATHS: Record<Icon, string> = {
   box: "M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10",
   pay: "M3 6h18v12H3zM3 10h18M7 15h3",
   bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0",
+  pulse: "M3 12h4l3-7 4 14 3-7h4",
   cog: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .3-1.3-1.3.3-2-3-1-1 2h-2L9 3 6 4l.3 2L5 7.3 3 7 2 10l2 1v2l-2 1 1 3 2-.3L6.3 18 6 20l3 1 1-2h2l1 2 3-1-.3-2 1.3-1.3 2 .3 1-3-2-1z",
 };
 function NavIcon({ name }: { name: Icon }) {
@@ -106,6 +108,18 @@ export function AppHeader() {
   );
 }
 
+/** Quiet placeholder while the role loads (no text flash, no layout jump). */
+function ShellLoading() {
+  return (
+    <div className="app-loading" role="status">
+      <span className="sr-only">{t("Opening your workspace…")}</span>
+      <span className="app-sk" style={{ width: "34%", height: 22 }} />
+      <span className="app-sk" style={{ width: "58%", height: 12 }} />
+      <span className="app-sk" style={{ width: "100%", height: 120, marginTop: 10 }} />
+    </div>
+  );
+}
+
 function Blocked({ title, message }: { title: string; message: string }) {
   return (
     <section className="app-blocked" role="alert">
@@ -119,7 +133,7 @@ function Blocked({ title, message }: { title: string; message: string }) {
 /** Renders children only for the allowed roles; others get a clear message. */
 export function RequireRole({ allow, children }: { allow: Role[]; children: ReactNode }) {
   const { loading, role, error } = useRole();
-  if (loading) return <p className="app-loading" role="status">{t("Checking your access…")}</p>;
+  if (loading) return <ShellLoading />;
   if (!role) return <Blocked title={t("No access yet")} message={error ?? "You are not a member of this project."} />;
   if (!hasRole(role, allow)) {
     return <Blocked title={t("Not available for your role")} message={`This screen is for ${[...allow, "admin"].join(", ").replace(/, ([^,]*)$/, " and $1")} accounts. You are signed in as ${role}.`} />;
@@ -130,7 +144,7 @@ export function RequireRole({ allow, children }: { allow: Role[]; children: Reac
 /** "/" sends each role to the screen they use most. */
 export function RoleHome() {
   const { loading, role, error } = useRole();
-  if (loading) return <p className="app-loading" role="status">{t("Opening your workspace…")}</p>;
+  if (loading) return <ShellLoading />;
   if (!role) return <Blocked title={t("No access yet")} message={error ?? "You are not a member of this project."} />;
   const home = role === "supervisor" ? "/capture" : role === "owner" ? "/dashboard/insights" : "/dashboard/diary";
   return <Navigate to={home} replace />;
