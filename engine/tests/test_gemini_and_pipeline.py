@@ -299,3 +299,22 @@ def test_vertex_large_local_file_without_bucket_raises_invalid_media(tmp_path, m
     with pytest.raises(EngineError) as exc:
         gemini.media_part(str(big), "video/mp4")
     assert exc.value.code == "invalid_media"
+
+
+def test_http_media_part_fetches_remote_before_photo(monkeypatch):
+    class _FakeResp:
+        headers = type("H", (), {"get_content_type": lambda self: "image/jpeg"})()
+
+        def read(self, limit=-1):
+            return b"jpeg-bytes"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(gemini, "urlopen", lambda req, timeout=10: _FakeResp())
+    part = gemini.media_part("https://example.com/before.jpg", "image/png")
+    assert part.inline_data.data == b"jpeg-bytes"
+    assert part.inline_data.mime_type == "image/jpeg"
