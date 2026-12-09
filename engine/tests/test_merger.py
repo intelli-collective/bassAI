@@ -86,3 +86,16 @@ def test_merge_day_uses_llm_for_semantic_duplicates_and_falls_back_on_error(monk
     monkeypatch.setattr(gemini, "generate_json", _boom)
     fallback = merger.merge_day([a1, a2], use_llm=True)
     assert len(fallback.defects) == 2
+
+
+def test_merge_day_preserves_distinct_floor_work_across_zones():
+    a1 = CaptureAnalysis(
+        zone_id="Z-01",
+        work_done=[WorkItem(description="Second-floor plastering started", timestamp="00:10", source="supervisor_said", confidence="high")],
+    )
+    a2 = CaptureAnalysis(
+        zone_id="Z-02",
+        work_done=[WorkItem(description="Ground-floor plastering started", timestamp="00:15", source="supervisor_said", confidence="high")],
+    )
+    merged = merger.merge_day([a1, a2], use_llm=False)
+    assert len(merged.work_done) == 2

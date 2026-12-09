@@ -151,14 +151,42 @@ def _combine_task(a: Task, b: Task) -> Task:
     return out
 
 
-def _fuzzy_dedupe(items: list[tuple[str, T]], key_fn, combine_fn, threshold: float = 85.0) -> list[tuple[str, T]]:
+def _is_fuzzy_match(
+    a_zone: str,
+    a_text: str,
+    b_zone: str,
+    b_text: str,
+    *,
+    same_zone_threshold: float = 85.0,
+    cross_zone_ratio_threshold: float = 95.0,
+) -> bool:
+    if a_zone == b_zone or a_zone == "ALL" or b_zone == "ALL":
+        return fuzz.token_set_ratio(a_text, b_text) >= same_zone_threshold
+    return fuzz.ratio(a_text, b_text) >= cross_zone_ratio_threshold
+
+
+def _fuzzy_dedupe(
+    items: list[tuple[str, T]],
+    key_fn,
+    combine_fn,
+    *,
+    same_zone_threshold: float = 85.0,
+    cross_zone_ratio_threshold: float = 95.0,
+) -> list[tuple[str, T]]:
     kept: list[tuple[str, T]] = []
     for zone, item in items:
         text = key_fn(item).lower().strip()
         matched_idx = None
-        for idx, (_, existing) in enumerate(kept):
+        for idx, (existing_zone, existing) in enumerate(kept):
             existing_text = key_fn(existing).lower().strip()
-            if fuzz.token_set_ratio(text, existing_text) >= threshold:
+            if _is_fuzzy_match(
+                zone,
+                text,
+                existing_zone,
+                existing_text,
+                same_zone_threshold=same_zone_threshold,
+                cross_zone_ratio_threshold=cross_zone_ratio_threshold,
+            ):
                 matched_idx = idx
                 break
         if matched_idx is not None:
@@ -198,10 +226,16 @@ def _semantic_dedupe(
     combine_fn,
     *,
     use_llm: bool,
+    cross_zone_ratio_threshold: float = 95.0,
 ) -> list[T]:
     if not tagged_items:
         return []
-    after_fuzzy = _fuzzy_dedupe(tagged_items, key_fn, combine_fn)
+    after_fuzzy = _fuzzy_dedupe(
+        tagged_items,
+        key_fn,
+        combine_fn,
+        cross_zone_ratio_threshold=cross_zone_ratio_threshold,
+    )
     if not use_llm or len(after_fuzzy) < 2 or len({z for z, _ in after_fuzzy}) < 2:
         return [item for _, item in after_fuzzy]
 
@@ -278,6 +312,7 @@ def merge_day(analyses: list[CaptureAnalysis], *, use_llm: bool = True) -> Captu
             lambda d: d.description,
             _combine_defect,
             use_llm=use_llm,
+            cross_zone_ratio_threshold=90.0,
         ),
         previous_defects=_merge_previous_defects(all_prev),
         attendance=_merge_attendance(all_attendance),
@@ -295,6 +330,7 @@ def merge_day(analyses: list[CaptureAnalysis], *, use_llm: bool = True) -> Captu
             lambda t: t.description,
             _combine_task,
             use_llm=use_llm,
+            cross_zone_ratio_threshold=90.0,
         ),
         unmatched_names=unmatched,
     )

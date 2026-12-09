@@ -183,55 +183,58 @@ def test_resolve_media_uri_handles_storage_object_paths(monkeypatch):
 def test_adk_run_pipeline_executes_sequential_tools_end_to_end(monkeypatch):
     from google import genai
 
-    real_client = genai.Client(api_key="test-key")
-    responses = iter([
-        types.GenerateContentResponse(
-            candidates=[
-                types.Candidate(
-                    content=types.Content(
-                        role="model",
-                        parts=[types.Part.from_function_call(name="run_site_analysis", args={})],
+    def _make_mock_client():
+        real_client = genai.Client(api_key="test-key")
+        responses = iter([
+            types.GenerateContentResponse(
+                candidates=[
+                    types.Candidate(
+                        content=types.Content(
+                            role="model",
+                            parts=[types.Part.from_function_call(name="run_site_analysis", args={})],
+                        )
                     )
-                )
-            ]
-        ),
-        types.GenerateContentResponse(
-            candidates=[
-                types.Candidate(
-                    content=types.Content(
-                        role="model",
-                        parts=[types.Part.from_text(text="Site analysis complete.")],
+                ]
+            ),
+            types.GenerateContentResponse(
+                candidates=[
+                    types.Candidate(
+                        content=types.Content(
+                            role="model",
+                            parts=[types.Part.from_text(text="Site analysis complete.")],
+                        )
                     )
-                )
-            ]
-        ),
-        types.GenerateContentResponse(
-            candidates=[
-                types.Candidate(
-                    content=types.Content(
-                        role="model",
-                        parts=[types.Part.from_function_call(name="verify_current_analysis", args={})],
+                ]
+            ),
+            types.GenerateContentResponse(
+                candidates=[
+                    types.Candidate(
+                        content=types.Content(
+                            role="model",
+                            parts=[types.Part.from_function_call(name="verify_current_analysis", args={})],
+                        )
                     )
-                )
-            ]
-        ),
-        types.GenerateContentResponse(
-            candidates=[
-                types.Candidate(
-                    content=types.Content(
-                        role="model",
-                        parts=[types.Part.from_text(text="Verification complete.")],
+                ]
+            ),
+            types.GenerateContentResponse(
+                candidates=[
+                    types.Candidate(
+                        content=types.Content(
+                            role="model",
+                            parts=[types.Part.from_text(text="Verification complete.")],
+                        )
                     )
-                )
-            ]
-        ),
-    ])
+                ]
+            ),
+        ])
 
-    async def _fake_generate_content_async(**kwargs):
-        return next(responses)
+        async def _fake_generate_content_async(**kwargs):
+            return next(responses)
 
-    monkeypatch.setattr(real_client.aio.models, "generate_content", _fake_generate_content_async)
-    monkeypatch.setattr(gemini, "client", lambda: real_client)
+        monkeypatch.setattr(real_client.aio.models, "generate_content", _fake_generate_content_async)
+        return real_client
+
+    monkeypatch.setattr(gemini, "new_client", _make_mock_client)
 
     raw_analysis = CaptureAnalysis(
         zone_id="Z-WRONG",
@@ -248,13 +251,22 @@ def test_adk_run_pipeline_executes_sequential_tools_end_to_end(monkeypatch):
     )
     monkeypatch.setattr(pipeline, "site_analyst", lambda media, ctx, model=None: raw_analysis)
 
-    out = run_pipeline(CaptureMedia(video_uri="gs://b/v.mp4"), _ctx())
-    assert out.zone_id == "Z-01"
-    assert out.defects[0].confidence == "medium"
-    assert out.defects[0].assigned_worker_id is None
-    assert "Nimal" not in out.defects[0].description
-    assert out.previous_defects[0].defect_id == "D-001"
-    assert any("did you mean: Nimal (W-01)" in u for u in out.unmatched_names)
+    for _ in range(2):
+        out = run_pipeline(CaptureMedia(video_uri="gs://b/v.mp4"), _ctx())
+        assert out.zone_id == "Z-01"
+        assert out.defects[0].confidence == "medium"
+        assert out.defects[0].assigned_worker_id is None
+        assert "Nimal" not in out.defects[0].description
+        assert out.previous_defects[0].defect_id == "D-001"
+        assert any("did you mean: Nimal (W-01)" in u for u in out.unmatched_names)
+
+
+def test_vertex_project_falls_back_to_adc_detection(monkeypatch):
+    import google.auth
+
+    monkeypatch.setattr(google.auth, "default", lambda: (None, "detected-cloud-run-proj"))
+    assert gemini._resolve_vertex_project("") == "detected-cloud-run-proj"
+    assert gemini._resolve_vertex_project("explicit-proj") == "explicit-proj"
 
 
 def test_strip_json_fences_and_video_mime_inference(tmp_path, monkeypatch):
@@ -287,3 +299,22 @@ def test_vertex_large_local_file_without_bucket_raises_invalid_media(tmp_path, m
     with pytest.raises(EngineError) as exc:
         gemini.media_part(str(big), "video/mp4")
     assert exc.value.code == "invalid_media"
+
+
+def test_http_media_part_fetches_remote_before_photo(monkeypatch):
+    class _FakeResp:
+        headers = type("H", (), {"get_content_type": lambda self: "image/jpeg"})()
+
+        def read(self, limit=-1):
+            return b"jpeg-bytes"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(gemini, "urlopen", lambda req, timeout=10: _FakeResp())
+    part = gemini.media_part("https://example.com/before.jpg", "image/png")
+    assert part.inline_data.data == b"jpeg-bytes"
+    assert part.inline_data.mime_type == "image/jpeg"
