@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import time
 from typing import Callable, TypeVar
+from urllib.request import Request, urlopen
 
 from google import genai
 from google.genai import errors, types
@@ -169,8 +170,28 @@ def _download_gcs_to_studio(gs_uri: str, mime_type: str) -> types.Part:
         raise EngineError("invalid_media", f"Failed to fetch {gs_uri} for Studio backend: {exc}") from exc
 
 
+def _fetch_http_bytes(url: str, mime_type: str) -> types.Part:
+    """Download an HTTP/HTTPS reference image into inline Part bytes (capped at 15 MB)."""
+    try:
+        req = Request(url, headers={"User-Agent": "baas-ai-engine/1.0"})
+        with urlopen(req, timeout=10) as resp:
+            data = resp.read(_INLINE_BYTE_LIMIT + 1)
+            header_mime = resp.headers.get_content_type() if resp.headers else None
+        if len(data) > _INLINE_BYTE_LIMIT:
+            raise EngineError("invalid_media", f"Remote media {url} exceeds {_INLINE_BYTE_LIMIT} bytes")
+        resolved_mime = header_mime if header_mime and header_mime != "application/octet-stream" else mime_type
+        return types.Part.from_bytes(data=data, mime_type=resolved_mime)
+    except EngineError:
+        raise
+    except Exception as exc:
+        raise EngineError("invalid_media", f"Failed to fetch remote media {url}: {exc}") from exc
+
+
 def media_part(uri: str, mime_type: str) -> types.Part:
-    """Build a Gemini Part from gs:// or a local path across Vertex and AI Studio."""
+    """Build a Gemini Part from gs://, https://, or a local path across Vertex and AI Studio."""
+    if uri.startswith(("http://", "https://")):
+        return _fetch_http_bytes(uri, mime_type)
+
     if uri.startswith("gs://"):
         if config.GEMINI_BACKEND == "vertex":
             return types.Part.from_uri(file_uri=uri, mime_type=mime_type)
