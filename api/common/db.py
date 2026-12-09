@@ -3,14 +3,26 @@ import os
 from functools import lru_cache
 
 import firebase_admin
-from firebase_admin import firestore, storage
+from firebase_admin import credentials, firestore, storage
+from google.auth.credentials import AnonymousCredentials
+
+
+class EmulatorCredentials(credentials.Base):
+    def get_credential(self):
+        return AnonymousCredentials()
 
 
 @lru_cache(maxsize=1)
 def app():
     if not firebase_admin._apps:
         opts = {"storageBucket": os.getenv("FIREBASE_STORAGE_BUCKET")} if os.getenv("FIREBASE_STORAGE_BUCKET") else None
-        firebase_admin.initialize_app(options=opts)
+        project_id = os.getenv("GOOGLE_CLOUD_PROJECT") or os.getenv("GCLOUD_PROJECT", "")
+        if project_id.startswith("demo-") and os.getenv("FIRESTORE_EMULATOR_HOST"):
+            firebase_admin.initialize_app(
+                EmulatorCredentials(), options={**(opts or {}), "projectId": project_id}
+            )
+        else:
+            firebase_admin.initialize_app(options=opts)
     return firebase_admin.get_app()
 
 

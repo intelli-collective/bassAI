@@ -4,7 +4,7 @@ All paths are under `projects/{pid}`. IDs: workers `W-01`, zones `Z-01`, equipme
 
 | Path | Fields | Written by |
 | --- | --- | --- |
-| `projects/{pid}` | name, location, members `{uid: role}`, createdAt | S3 |
+| `projects/{pid}` | name, location, members `{uid: role}`, vocabulary `string[]`, createdAt | S3 |
 | `zones/{zoneId}` | name, qrValue (`baas:{pid}:{zoneId}`) | S3 |
 | `workers/{workerId}` | name, aliases [], trade, dailyRate (LKR), phone (E.164), active | S3 |
 | `equipment/{equipId}` | name, ownership (`owned` \| `rented`), dailyRate (LKR), lastUsedDate | S3 |

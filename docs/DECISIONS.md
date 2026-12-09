@@ -26,6 +26,14 @@ Why: Avoids breaking S2/S3/S4 schemas before integration and ensures `/captures/
 
 Who: M1.
 
+## 2026-12-09 · Apply S3 review decisions and record changes together
+
+Decision: Commit the review, its official record changes, and the audit entries in one Firestore transaction. Use the existing admin unlock route for engineer and admin corrections to confirmed captures. Keep the original finding available when an edit is saved.
+
+Why: A failed review can be retried without partial writes. Corrections update the official records used for pay, defect tracking, and equipment alerts.
+
+Who: M3.
+
 ## 2026-12-08 · Reporter checks every number and falls back to code-written text
 
 Decision: `engine/reporter` gives Gemini only code-computed facts (counts, days, rates, amounts). A number guard rejects any output containing a number that is not in the facts, retries once with feedback, then uses a code-written template. Gemini failures also use the template. Video timestamps are removed from the report facts so their digits cannot pass the check. Reports are built only from confirmed or edited items. PDF is browser print; `pdfPath` stays null.
