@@ -4,10 +4,37 @@ service firebase.storage {
     function role(pid) {
       return firestore.get(/databases/(default)/documents/projects/$(pid)).data.members[request.auth.uid];
     }
+    function capture(pid, cid) {
+      return firestore.get(/databases/(default)/documents/projects/$(pid)/captures/$(cid)).data;
+    }
+    function canReadCapture(pid, cid) {
+      return request.auth != null && (
+        role(pid) in ['admin', 'engineer']
+        || (role(pid) == 'supervisor' && capture(pid, cid).supervisorUid == request.auth.uid)
+      );
+    }
+    function ownsUpload(pid, cid) {
+      let record = capture(pid, cid);
+      return record.supervisorUid == request.auth.uid && record.status == 'uploaded';
+    }
+    function canUpload(pid, cid) {
+      return request.auth != null && role(pid) in ['admin', 'supervisor']
+        && ownsUpload(pid, cid)
+        && request.resource.size > 0 && request.resource.size < 300 * 1024 * 1024;
+    }
     match /projects/{pid}/captures/{cid}/{file=**} {
-      allow read: if request.auth != null && role(pid) in ['admin', 'engineer', 'supervisor'];
-      allow write: if request.auth != null && role(pid) in ['admin', 'supervisor']
-                   && request.resource.size < 300 * 1024 * 1024;
+      allow read: if canReadCapture(pid, cid);
+    }
+    match /projects/{pid}/captures/{cid}/{file} {
+      allow create, update: if canUpload(pid, cid) && (
+        (file == 'video.mp4' && request.resource.contentType.matches('video/.*'))
+        || (file == 'audio.m4a' && request.resource.contentType.matches('audio/.*'))
+      );
+    }
+    match /projects/{pid}/captures/{cid}/photos/{file} {
+      allow create, update: if canUpload(pid, cid)
+                            && file.matches('[0-9]+[.]jpg')
+                            && request.resource.contentType == 'image/jpeg';
     }
     match /projects/{pid}/reports/{file} {
       allow read: if request.auth != null && role(pid) in ['admin', 'engineer', 'owner'];

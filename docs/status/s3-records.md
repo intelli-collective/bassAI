@@ -1,25 +1,21 @@
 # S3 Records status
-Owner: M3 · Last updated: 2026-12-07 09:45
+Owner: M3 · Last updated: 2026-12-09 07:31
 
 ## Done
-- `/captures/{pid}/{cid}/confirm` — attendance, defects open/fixed, equipment, audit log
-- `/projects/{pid}/paysheet` — code-computed pay, audit log
-- Review screen (`web/src/review/ReviewPage.tsx`) — list ready captures, items with frames, confirm/edit/reject
-- Admin unlock endpoint `/captures/{pid}/{cid}/admin-unlock` — engineer/admin override
-- Seed script (`scripts/seed.py`) — loads demo project, zones, workers, equipment, defects
-- Firestore rules (`firestore.rules`) — role-based access for S3 collections
-- Storage rules (`storage.rules`) — capture/report access
-- Contract C3/C6 alignment verified — vocabulary in project, roles match, all collections covered
+- Review screen opens the capture handoff, loads evidence and roster choices, and saves explicit item decisions and typed edits.
+- Confirmation and engineer/admin corrections update attendance, defects, equipment, and audit entries atomically.
+- Weekly pay calculates full and half days from confirmed attendance. Firestore and Storage rules enforce capture ownership and restrict per-worker pay.
+- Demo seeding resolves Firebase Auth UIDs, migrates older email memberships, and preserves existing records.
+- Verified synthetic video upload, mock analysis, evidence access, review, corrections, audit, and pay using the Firebase emulators. The production web build and all 28 repository tests passed.
 
 ## In progress
--
+- None
 
 ## Next
-- End-to-end test: capture → process → review → confirm → paysheet
+- Include the S3 branch in the shared deployment smoke test.
 
 ## Blocked on
-- S2: capture upload + process working for integration test
-- S1: analysis schema (C2) for item types
+- None
 
 ## Contract changes requested
 - None
