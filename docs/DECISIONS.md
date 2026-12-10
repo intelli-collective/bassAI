@@ -73,3 +73,19 @@ Decision: The language setting (English or Sinhala, in the sidebar, chosen on fi
 Why: Users expected the whole app to follow the language choice; one menu instead of two.
 
 Who: M4 (shared files are add-only; App.tsx change agreed with M2).
+
+## 2026-12-10 · Zone QR with a manual fallback; capture ID in the URL
+
+Decision: The capture flow starts by scanning the zone QR (`baas:{pid}:{zoneId}`), which must match the active project and an existing zone. The supervisor can always choose the zone from a list instead, so a damaged code or a blocked camera never stops a walk. The capture ID is kept in `/capture?captureId=`. Upload and analysis retries reuse it, and a refresh reopens it. Browsers that cannot record MP4 use the phone's camera app through a `capture` file input, so the C4 `video.mp4` path is unchanged.
+
+Why: Supervisors on site lose signal and refresh pages. Recovery must never create a second capture or a second set of review items.
+
+Who: M2.
+
+## 2026-12-10 · Every API error uses the C5 envelope; stuck captures can be retried
+
+Decision: `api/main.py` maps HTTP and validation errors to `{ ok: false, error: { code, message } }` (codes such as `unauthenticated`, `forbidden`, `not_found`, `conflict`, `invalid_request`). Shared `api()` resolves to the envelope for network failures and non-JSON replies instead of throwing. `/process` replaces a capture's items on retry, and may claim a capture still `processing` after 6 minutes, longer than one 300 s Cloud Run request.
+
+Why: Screens showed only generic errors, retried captures kept stale items, and a lost instance left captures stuck with no retry.
+
+Who: M2.

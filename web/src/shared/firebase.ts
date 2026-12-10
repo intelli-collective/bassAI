@@ -11,17 +11,16 @@ export const app = initializeApp({
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 });
-
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
-
-// Local only: VITE_USE_EMULATORS=true points the app at `firebase emulators:start` (no billing needed).
-// Ports match firebase.json. Env values are strings, so compare with "true" ("false" would be truthy).
-if (import.meta.env.VITE_USE_EMULATORS === "true") {
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-  connectFirestoreEmulator(db, "127.0.0.1", 8081);
-  connectStorageEmulator(storage, "127.0.0.1", 9199);
-}
-
 export const PROJECT_ID: string = import.meta.env.VITE_PROJECT_ID ?? "demo";
+
+/** Local development only: use the Firebase Emulator Suite (ports from firebase.json). */
+export const USE_EMULATORS = import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === "true";
+if (USE_EMULATORS) {
+  const host = import.meta.env.VITE_EMULATOR_HOST || "127.0.0.1";
+  connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
+  connectFirestoreEmulator(db, host, 8081);
+  connectStorageEmulator(storage, host, 9199);
+}

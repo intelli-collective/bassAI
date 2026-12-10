@@ -44,6 +44,38 @@
 .capture-picker input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .capture-workspace :focus-visible, .capture-picker:focus-within { outline: 2px solid var(--capture-accent); outline-offset: 3px; }
 
+/* Step 3: status tones (text and color together) */
+.capture-status[data-tone="progress"] { border-color: #c9d9e8; }
+.capture-status[data-tone="progress"] h2 { color: #335977; }
+.capture-status[data-tone="ready"] { border-color: #bcd9cb; background: #e2f0e9; }
+.capture-status[data-tone="ready"] h2 { color: var(--capture-accent); }
+.capture-status[data-tone="attention"] h2 { color: #a33139; }
+.capture-indeterminate { height: .5rem; }
+.capture-indeterminate:indeterminate { accent-color: #335977; }
+
+/* Step 2: recording */
+.capture-timer { font-variant-numeric: tabular-nums; }
+.capture-hint { margin-top: .5rem; padding: .5rem .7rem; border-radius: 8px; background: #fff0d1; color: #795213; font-size: .85rem; }
+
+/* Step 1: zone QR */
+.capture-scan-frame { aspect-ratio: 4 / 3; }
+.capture-scan-frame .capture-camera { padding: 1rem; text-align: center; }
+.capture-scanner { width: 100%; height: 100%; }
+.capture-scanner video { width: 100% !important; height: 100% !important; aspect-ratio: auto; object-fit: cover; }
+.capture-actions-inline { margin-top: .85rem; padding-top: 0; border-top: 0; }
+.capture-details select { width: 100%; min-height: 44px; margin-top: .35rem; padding: .5rem .65rem; border: 1px solid var(--capture-border); border-radius: 8px; background: white; }
+.capture-block { width: 100%; margin-top: .75rem; }
+.capture-alert { border-color: #f1c9ce; background: #f7e6e8; }
+.capture-alert p, .capture-alert h2 { color: #a33139; }
+
+/* Confirmed zone */
+.capture-zone { margin-top: .75rem; padding: .7rem .8rem; border-radius: 8px; background: #e2f0e9; }
+.capture-card .capture-zone p { margin-top: 0; }
+.capture-card .capture-zone-label { font-size: .75rem; font-weight: 650; color: var(--capture-accent); text-transform: uppercase; letter-spacing: .04em; }
+.capture-card .capture-zone-name { margin-top: .15rem; font-size: .95rem; font-weight: 700; color: var(--capture-ink); }
+.capture-card .capture-zone-id { font-size: .8rem; }
+.capture-link { margin-top: .35rem; padding: 0; border: 0; background: none; color: var(--capture-accent); font-size: .85rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
 @media (max-width: 640px) {
   .capture-grid { grid-template-columns: minmax(0, 1fr); }
   .capture-button { flex: 1 0 8rem; }
