@@ -42,7 +42,7 @@ def _fields(doc: dict) -> dict:
     return {k: value(v) for k, v in doc.get("fields", {}).items()}
 
 
-def test_capture_to_outputs(emulators, client, tmp_path):
+def test_capture_to_outputs(emulators, client, tmp_path, monkeypatch):
     em = emulators
     sup_uid, sup_token = em.sign_in(SUPERVISOR)
 
@@ -105,6 +105,19 @@ def test_capture_to_outputs(emulators, client, tmp_path):
         assert record and record["status"] == a["status"] and record["captureId"] == cid
     audit = [e.to_dict() for e in p.collection("auditLog").stream()]
     assert any(cid in str(e.get("target", "")) or cid in str(e.get("after", "")) for e in audit), "confirm is audited"
+
+    # Defect memory: the zone's next analysis gets each new defect's before photo, and it exists in Storage.
+    from api.common.context import project_context
+    from api.common.db import bucket
+    from engine import pipeline
+    ctx = project_context(PID, "Z-01")
+    photos = [d.photo_uri for d in ctx.open_defects if d.photo_uri and cid in d.photo_uri]
+    assert photos, "confirmed defects carry their evidence frame"
+    for uri in photos:
+        assert bucket().blob(uri.split("/", 3)[3]).exists(), uri
+    monkeypatch.setattr(pipeline.gemini, "media_part", lambda uri, mime: f"<{mime} {uri}>")
+    parts = pipeline._build_media_parts(pipeline.CaptureMedia(video_uri="gs://b/v.mp4"), ctx)
+    assert any(isinstance(x, str) and x.startswith("Reference BEFORE photo") for x in parts)
 
     # 6. Engineer builds the week's pay sheet — computed by code, checked here by hand.
     rates = {w["id"]: w["dailyRate"] for w in SEED["workers"]}

@@ -89,3 +89,11 @@ Decision: `api/main.py` maps HTTP and validation errors to `{ ok: false, error: 
 Why: Screens showed only generic errors, retried captures kept stale items, and a lost instance left captures stuck with no retry.
 
 Who: M2.
+
+## 2026-12-10 · Defect memory sends each open defect's before photo
+
+Decision: `api/common/context.py` gives the engine each open defect in the zone with `photo_uri = gs://<bucket>/<photos[0].framePath>` (C3 `photos[0]` is the photo the defect was opened with). Only the 5 most recently opened defects send a photo; all open defects are still listed by description. Seeded defects have no photo and stay text-only.
+
+Why: The engine compares before and after photos (P1), but the API sent only id and description, so the comparison never saw an image. The cap keeps the extra image downloads well inside one `/process` request.
+
+Who: M2, for M3 (team-assigned).
