@@ -1,4 +1,9 @@
-"""S2 (M2): POST /captures/{pid}/{cid}/process"""
+"""S2 (M2): POST /captures/{pid}/{cid}/process
+
+Flow: claim the capture (status `processing`) -> engine.analyze() -> replace the
+capture's review items -> cut an evidence frame per timestamp -> status `ready`.
+Any failure sets status `failed` so the supervisor can retry the same capture.
+"""
 import subprocess
 import tempfile
 from datetime import datetime, timezone
@@ -9,26 +14,68 @@ from fastapi import APIRouter, HTTPException
 from firebase_admin import firestore
 
 import engine
-from engine.models import CaptureMedia
+from engine.models import CaptureAnalysis, CaptureMedia
 from api.common.auth import UidDep, require
 from api.common.context import project_context
 from api.common.db import bucket, db, ok, project_ref
 
 router = APIRouter(tags=["S2 capture"])
 
+# C2 analysis list -> C3 item `type`. Order sets the item IDs (`defect-00`, ...).
 ITEM_KEYS = {
     "work_done": "work", "defects": "defect", "previous_defects": "previous_defect",
     "attendance": "attendance", "materials": "material", "equipment": "equipment", "tasks": "task",
 }
+BATCH_LIMIT = 450  # Firestore allows 500 writes per batch; keep headroom.
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 def _secs(ts: str | None) -> int | None:
+    """`MM:SS` (C2 Timestamp) -> seconds into the video."""
     if not ts:
         return None
     m, s = ts.split(":")
     return int(m) * 60 + int(s)
 
 
+# ---------- review items ----------
+def build_items(analysis: CaptureAnalysis) -> list[tuple[str, dict]]:
+    """C2 analysis -> (itemId, C3 item doc) pairs, all pending review, no frames yet."""
+    items = []
+    for key, kind in ITEM_KEYS.items():
+        for i, item in enumerate(getattr(analysis, key)):
+            d = item.model_dump()
+            items.append((f"{kind}-{i:02d}", {
+                "type": kind, "data": d, "source": d.get("source", "supervisor_said"),
+                "confidence": d.get("confidence", "high"), "timestamp": d.get("timestamp"),
+                "framePath": None, "reviewState": "pending", "editedData": None,
+            }))
+    return items
+
+
+def replace_items(client, items_ref, items: list[tuple[str, dict]]) -> None:
+    """Swap the capture's items for `items`.
+
+    A retried capture may already hold items from an earlier, partial run. Deleting
+    them first stops stale IDs (say `defect-03` when the new run finds only two
+    defects) from reaching review as pending findings.
+    """
+    ops = [("delete", ref, None) for ref in items_ref.list_documents()]
+    ops += [("set", items_ref.document(item_id), doc) for item_id, doc in items]
+    for start in range(0, len(ops), BATCH_LIMIT):
+        batch = client.batch()
+        for op, ref, doc in ops[start:start + BATCH_LIMIT]:
+            if op == "delete":
+                batch.delete(ref)
+            else:
+                batch.set(ref, doc)
+        batch.commit()
+
+
+# ---------- evidence frames ----------
 def _sharpest_frame(video: Path, t: int, out: Path) -> bool:
     """Grab frames at t-1, t, t+1 and keep the sharpest (Laplacian variance)."""
     best, best_score = None, -1.0
@@ -48,6 +95,24 @@ def _sharpest_frame(video: Path, t: int, out: Path) -> bool:
     return best is not None
 
 
+def attach_frames(blob, media_bucket, items_ref, pid: str, cid: str, items: list[tuple[str, dict]]) -> None:
+    """Cut one evidence frame per timestamped item (C4 `frames/{itemId}.jpg`)."""
+    timed = [(item_id, _secs(doc["timestamp"])) for item_id, doc in items]
+    timed = [(item_id, t) for item_id, t in timed if t is not None]
+    if not timed:
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        local = Path(tmp) / "video.mp4"
+        blob.download_to_filename(str(local))
+        for item_id, t in timed:
+            out = Path(tmp) / f"{item_id}.jpg"
+            if _sharpest_frame(local, t, out):
+                path = f"projects/{pid}/captures/{cid}/frames/{item_id}.jpg"
+                media_bucket.blob(path).upload_from_filename(str(out), content_type="image/jpeg")
+                items_ref.document(item_id).update({"framePath": path})
+
+
+# ---------- route ----------
 @firestore.transactional
 def _claim_capture(transaction, cap_ref, uid: str, role: str, video_path: str):
     cap = cap_ref.get(transaction=transaction).to_dict()
@@ -60,18 +125,17 @@ def _claim_capture(transaction, cap_ref, uid: str, role: str, video_path: str):
     if cap.get("videoPath") != video_path:
         raise HTTPException(409, "Finish uploading the walkthrough before processing")
 
-    transaction.update(cap_ref, {
-        "status": "processing", "error": None, "updatedAt": datetime.now(timezone.utc),
-    })
+    transaction.update(cap_ref, {"status": "processing", "error": None, "updatedAt": _now()})
     return cap
 
 
 @router.post("/captures/{pid}/{cid}/process")
 def process_capture(pid: str, cid: str, uid: str = UidDep):
     role = require(pid, uid, "supervisor")
+    client = db()
     cap_ref = project_ref(pid).collection("captures").document(cid)
     video_path = f"projects/{pid}/captures/{cid}/video.mp4"
-    cap = _claim_capture(db().transaction(), cap_ref, uid, role, video_path)
+    cap = _claim_capture(client.transaction(), cap_ref, uid, role, video_path)
 
     try:
         media_bucket = bucket()
@@ -79,37 +143,15 @@ def process_capture(pid: str, cid: str, uid: str = UidDep):
         if not blob.exists():
             raise HTTPException(409, "The uploaded walkthrough is missing from Storage")
         gs_uri = f"gs://{media_bucket.name}/{video_path}"
-        ctx = project_context(pid, cap["zoneId"])
-        analysis = engine.analyze(CaptureMedia(video_uri=gs_uri), ctx)
+        analysis = engine.analyze(CaptureMedia(video_uri=gs_uri), project_context(pid, cap["zoneId"]))
 
         items_ref = cap_ref.collection("items")
-        written = []
-        for key, kind in ITEM_KEYS.items():
-            for i, item in enumerate(getattr(analysis, key)):
-                d = item.model_dump()
-                doc = items_ref.document(f"{kind}-{i:02d}")
-                doc.set({
-                    "type": kind, "data": d, "source": d.get("source", "supervisor_said"),
-                    "confidence": d.get("confidence", "high"), "timestamp": d.get("timestamp"),
-                    "framePath": None, "reviewState": "pending", "editedData": None,
-                })
-                written.append((doc.id, d.get("timestamp")))
+        items = build_items(analysis)
+        replace_items(client, items_ref, items)
+        attach_frames(blob, media_bucket, items_ref, pid, cid, items)
 
-        with tempfile.TemporaryDirectory() as tmp:
-            local = Path(tmp) / "video.mp4"
-            blob.download_to_filename(str(local))
-            for item_id, ts in written:
-                t = _secs(ts)
-                if t is None:
-                    continue
-                out = Path(tmp) / f"{item_id}.jpg"
-                if _sharpest_frame(local, t, out):
-                    path = f"projects/{pid}/captures/{cid}/frames/{item_id}.jpg"
-                    media_bucket.blob(path).upload_from_filename(str(out), content_type="image/jpeg")
-                    items_ref.document(item_id).update({"framePath": path})
-
-        cap_ref.update({"status": "ready", "aiOutput": analysis.model_dump(), "updatedAt": datetime.now(timezone.utc)})
-        return ok({"status": "ready", "itemCount": len(written)})
+        cap_ref.update({"status": "ready", "aiOutput": analysis.model_dump(), "updatedAt": _now()})
+        return ok({"status": "ready", "itemCount": len(items)})
     except Exception as e:  # keep the capture retryable
-        cap_ref.update({"status": "failed", "error": str(e)[:500], "updatedAt": datetime.now(timezone.utc)})
+        cap_ref.update({"status": "failed", "error": str(e)[:500], "updatedAt": _now()})
         raise
