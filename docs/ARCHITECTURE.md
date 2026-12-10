@@ -41,3 +41,26 @@ Data        │        Firestore + Storage: each slice writes only its own docs 
 ## Fallback mode
 
 If video accuracy fails: voice note plus a photo tapped at each problem. Same routes, same contracts; `analyze()` takes an audio URI and photo URIs instead of a video URI.
+
+## Submission diagram (M2)
+
+One capture from the supervisor's phone to the outputs. Boxes name the slice that owns them.
+
+```mermaid
+flowchart LR
+    Phone["Supervisor PWA<br/>scan zone QR, record, upload · S2"] --> Auth["Firebase Auth"]
+    Phone -->|"create capture, watch status"| DB[("Firestore")]
+    Phone -->|"resumable upload<br/>captures/{cid}/video.mp4"| Media[("Cloud Storage")]
+    Phone -->|"POST /captures/{pid}/{cid}/process"| API["FastAPI on Cloud Run · S2"]
+    API -->|"analyze()"| AI["AI engine · S1<br/>Site Analyst + Verifier (ADK, Gemini)"]
+    AI -->|"findings with timestamps (C2)"| API
+    API -->|"ffmpeg: sharpest of 3 frames<br/>frames/{itemId}.jpg"| Media
+    API -->|"pending items + framePath"| DB
+    DB --> Review["Review and confirm · S3"]
+    Media --> Review
+    Review -->|"POST /confirm<br/>attendance, defects, equipment, audit"| DB
+    DB --> Outputs["Dashboard, PDF, pay sheet,<br/>WhatsApp links · S4"]
+    Outputs -->|"report wording (engine/reporter)"| AI
+```
+
+Capture recovery: the capture ID stays in the URL (`/capture?captureId=`). Retries reuse it, so a dropped upload, a failed analysis or a refresh never creates a second capture. A capture left `processing` by a lost Cloud Run instance can be claimed again after 6 minutes.
