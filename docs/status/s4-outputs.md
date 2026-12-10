@@ -1,5 +1,5 @@
 # S4 Dashboard and outputs status
-Owner: M4 (Madush) · Last updated: 2026-12-08 20:30
+Owner: M4 (Madush) · Last updated: 2026-12-10 13:40
 
 ## Done
 - Reports use only confirmed or edited review items (editedData wins); 404 `no_confirmed_captures` when a day has none.
@@ -15,17 +15,21 @@ Owner: M4 (Madush) · Last updated: 2026-12-08 20:30
 - Shared: role-based header and route guards (App.tsx + shared/AppShell.tsx), agreed with M2.
 - Sidebar navigation; owner Insights with plan timeline and 4 charts; Sinhala font bundled; MOCK_AI reports and messages built from real records in the chosen language; 'Create owner summary' on Insights.
 - Admin setup page (read-only for the demo): zones with printable QR codes, workers and rates, equipment with idle badge, team roles.
+- Sign in / sign up with a sliding photo, Firebase sign-up and a 'waiting for access' screen; admin adds people by user ID in Project setup → Team.
+- App screens and outputs both switch between English and Sinhala; System status page (`/dashboard/status`).
+- Submission docs: README (SiteSync), `docs/architecture.svg`, `AI_TOOLS.md`, `docs/screenshots/` (PR #18, merged).
+- Full chain checked on the emulators (2026-12-10): supervisor upload → 13 items → confirm → engineer diary report → pay sheet → WhatsApp messages, no errors.
 - Tests: `tests/test_s4_outputs.py` (MOCK_AI=true, no Firebase or Gemini).
 
 ## In progress
-- Real-AI check of reports and Sinhala messages with M1 (I2).
-
-## Next
-- Run the full chain on the shared project: confirm → diary → print → pay → WhatsApp (I3).
 - Demo video and submission (I5).
 
+## Next
+- Real-AI check of reports and Sinhala messages with M1 (I2), once `MOCK_AI=false` is available.
+- Full chain on a deployed app (I3), if the team deploys.
+
 ## Blocked on
-- Confirmed captures on the shared project (waiting for S2 capture + S3 review).
+- Shared deploy (I1): Cloud Run and Cloud Storage need the Blaze plan.
 
 ## Contract changes requested
 - C3: optional `snapshot`, `decisions` on reports (S4 collection); optional `milestones` on the project doc (M3 to confirm).
