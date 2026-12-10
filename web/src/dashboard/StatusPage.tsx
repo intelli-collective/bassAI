@@ -29,7 +29,7 @@ async function runChecks(): Promise<Check[]> {
   // Web app and API (M2 deploys; config by everyone)
   const local = /localhost|127\.0\.0\.1/.test(location.host);
   out.push({ id: "web", name: t("Web app"), owner: "M2", level: local ? "test" : "live",
-    detail: local ? `${t("Running on your computer")} (${location.origin})` : `${t("Deployed at")} ${location.origin}` });
+    detail: local ? `${t("Running on your computer")} (${location.origin})${import.meta.env.VITE_USE_EMULATORS === "true" ? ` · ${t("Firebase emulators")}` : ""}` : `${t("Deployed at")} ${location.origin}` });
   let mock: boolean | null = null;
   try {
     const h = await api<{ mock_ai: boolean }>("GET", "/health");
