@@ -10,6 +10,8 @@ Owner: M1 · Last updated: 2026-12-09 16:52
 
 - Real `MOCK_AI=false` run on AI Studio (2026-12-10, by M2): the Z-01 test clip matched the answer key (attendance, defects incl. D-002 fixed, cement low, mixer, tasks). Default models moved to `gemini-3.6-flash` / `gemini-3.8-flash` (new keys have no `-latest` or 2.5 models); a busy (503) or timed-out main model now falls back to the backup model.
 
+- Network resilience (2026-12-10, by M2): every Gemini request has a time limit (`GEMINI_TIMEOUT_SECONDS`, 180 s); dropped or reset connections (WinError 10054) are retried and reported as `timeout`, so the backup model is tried; videos over `STUDIO_SHRINK_ABOVE_MB` (20) get a 480p copy for AI Studio (45 MB -> 2.3 MB). Real run, direct pipeline: 83 s.
+
 ## In progress
 - Live `MOCK_AI=false` Gemini smoke test and accuracy evaluation over narrated clips.
 
