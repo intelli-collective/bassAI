@@ -1,5 +1,7 @@
 # M3 (S3 Records) Work Plan
 
+> Historical: this was M3's starting plan. All P0 items here are done; see `docs/status/s3-records.md` for the current state.
+
 ## Scope (from AGENTS.md)
 - `api/routers/records.py` — `/confirm`, `/paysheet` (done)
 - `api/common/` — auth, audit, db, context

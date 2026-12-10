@@ -120,7 +120,7 @@ System status page showing which parts are live and which run in test mode.
 
 | Area | Technology |
 | --- | --- |
-| Video and audio understanding, structured output, report wording | Gemini through the `google-genai` SDK, on Vertex AI (default) or AI Studio (`GEMINI_BACKEND=studio`). Default models: `gemini-flash-latest`, with `gemini-pro-latest` as the retry model |
+| Video and audio understanding, structured output, report wording | Gemini through the `google-genai` SDK, on Vertex AI (default) or AI Studio (`GEMINI_BACKEND=studio`). Default models: `gemini-3.6-flash`, with `gemini-3.8-flash` as the retry model |
 | Agents | Google Agent Development Kit (ADK): `SequentialAgent` of Site Analyst then Verifier. If ADK fails, the engine falls back to a direct pipeline |
 | Backend | FastAPI on Cloud Run (Python 3.12) |
 | Data and auth | Firebase Auth, Firestore, Cloud Storage; security rules in `firestore.rules` and `storage.rules` |

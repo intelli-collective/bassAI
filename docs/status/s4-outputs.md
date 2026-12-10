@@ -1,5 +1,5 @@
 # S4 Dashboard and outputs status
-Owner: M4 (Madush) · Last updated: 2026-12-10 13:40
+Owner: M4 (Madush) · Last updated: 2026-12-10 22:30
 
 ## Done
 - Reports use only confirmed or edited review items (editedData wins); 404 `no_confirmed_captures` when a day has none.
@@ -20,6 +20,7 @@ Owner: M4 (Madush) · Last updated: 2026-12-10 13:40
 - Submission docs: README (SiteSync), `docs/architecture.svg`, `AI_TOOLS.md`, `docs/screenshots/` (PR #18, merged).
 - Full chain checked on the emulators (2026-12-10): supervisor upload → 13 items → confirm → engineer diary report → pay sheet → WhatsApp messages, no errors.
 - Tests: `tests/test_s4_outputs.py` (MOCK_AI=true, no Firebase or Gemini).
+- Diary approval: engineers approve a report (`POST /reports/{rid}/approve`, audited); Approved / Not approved yet on the report, the diary list and the printed PDF (by M2).
 
 ## In progress
 - Demo video and submission (I5).

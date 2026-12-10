@@ -13,7 +13,7 @@ All paths are under `projects/{pid}`. IDs: workers `W-01`, zones `Z-01`, equipme
 | `defects/{defectId}` | zoneId, description, status (`open` \| `fixed`), assignedWorkerId, photos [{captureId, framePath, date}], openedAt, fixedAt | S3 |
 | `attendance/{date}_{workerId}` | workerId, date, status (`full_day` \| `half_day` \| `absent`), captureId, confirmedBy | S3 |
 | `paySheets/{weekId}` | weekStart, rows [{workerId, fullDays, halfDays, days, rate, amount}], total, generatedAt, generatedBy | S3 |
-| `reports/{reportId}` | date, audience (`engineer` \| `owner`), language (`en` \| `si`), markdown, pdfPath, createdAt; optional snapshot (counts by code), decisions (owner suggestions, number-guarded) | S4 |
+| `reports/{reportId}` | date, audience (`engineer` \| `owner`), language (`en` \| `si`), markdown, pdfPath, createdAt, approvedBy? (uid), approvedAt?; optional snapshot (counts by code), decisions (owner suggestions, number-guarded) | S4 |
 | `alerts/{alertId}` | kind (`idle_equipment` \| `weather`), refId, message, createdAt, dismissed | S4 |
 | `auditLog/{id}` | actorUid, action, target (path), before, after, at | S3 helper, called by all routes |
 

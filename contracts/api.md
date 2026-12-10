@@ -16,6 +16,7 @@ Error: `{ "ok": false, "data": null, "error": { "code": "string", "message": "st
 | `POST /captures/{pid}/{cid}/admin-unlock` | S3 | `{ "items": [{ "itemId", "reviewState", "editedData"? }] }` | Engineer/admin override: same as confirm but requires engineer/admin role | `{ "attendance", "defectsOpened", "defectsFixed" }` |
 | `POST /projects/{pid}/paysheet?week=YYYY-MM-DD` | S3 | | Builds the week's pay sheet by code | `{ "weekId", "total" }` |
 | `POST /projects/{pid}/reports` | S4 | `{ "date", "audience", "language" }` | Merges the day, writes the report and PDF | `{ "reportId", "pdfPath" }` |
+| `POST /projects/{pid}/reports/{rid}/approve` | S4 | none | Engineer signs off the report (C6 "approve the diary"); audited; a second call keeps the first sign-off | `{ "reportId", "approvedBy", "approvedAt" }` |
 | `POST /projects/{pid}/alerts/run` | S2 | `{ "date" }` | Idle-equipment rule (rented, unused 3+ days) | `{ "alerts": [ ... ] }` |
 | `GET /projects/{pid}/workers/{wid}/message?week=&lang=` | S4 | | WhatsApp text and wa.me link. Optional `lang` = `si` (default) or `en` | `{ "text", "link" }` |
 

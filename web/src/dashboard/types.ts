@@ -13,6 +13,7 @@ export interface ReportDoc {
   date: string; audience: "engineer" | "owner"; language: "en" | "si"; markdown: string;
   pdfPath: string | null; captureCount?: number; createdAt?: Timestamp;
   snapshot?: ReportSnapshot; decisions?: string[];
+  approvedBy?: string; approvedAt?: Timestamp;   // set by POST /reports/{rid}/approve (engineer)
 }
 export interface ReportSnapshot {
   zones: { zoneId: string; name: string; state: string; lastDate: string | null; latest: string | null }[];

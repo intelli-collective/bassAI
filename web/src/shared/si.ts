@@ -186,4 +186,8 @@ export const SI: Record<string, string> = {
   "Full written summary": "සම්පූර්ණ ලිඛිත සාරාංශය",
   "No photo for this item.": "මෙම අයිතමයට ඡායාරූපයක් නැත.",
   "Pay sheet for the week starting": "සතියේ වැටුප් පත්‍රය ආරම්භය",
+  // Diary approval
+  "Approved": "අනුමතයි", "Not approved yet": "තවම අනුමත කර නැත", "Approve diary": "දිනපොත අනුමත කරන්න",
+  "Approving…": "අනුමත කරමින්…", "Approved by the site engineer": "අඩවි ඉංජිනේරු විසින් අනුමත කළේ",
+  "Not approved by the site engineer yet.": "අඩවි ඉංජිනේරු තවම අනුමත කර නැත.",
 };

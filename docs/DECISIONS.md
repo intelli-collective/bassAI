@@ -89,3 +89,27 @@ Decision: `api/main.py` maps HTTP and validation errors to `{ ok: false, error: 
 Why: Screens showed only generic errors, retried captures kept stale items, and a lost instance left captures stuck with no retry.
 
 Who: M2.
+
+## 2026-12-10 · Defect memory sends each open defect's before photo
+
+Decision: `api/common/context.py` gives the engine each open defect in the zone with `photo_uri = gs://<bucket>/<photos[0].framePath>` (C3 `photos[0]` is the photo the defect was opened with). Only the 5 most recently opened defects send a photo; all open defects are still listed by description. Seeded defects have no photo and stay text-only.
+
+Why: The engine compares before and after photos (P1), but the API sent only id and description, so the comparison never saw an image. The cap keeps the extra image downloads well inside one `/process` request.
+
+Who: M2, for M3 (team-assigned).
+
+## 2026-12-10 · The engineer approves the diary
+
+Decision: `POST /projects/{pid}/reports/{rid}/approve` (engineer or admin) sets optional `approvedBy` and `approvedAt` on the report and writes a `report:approve` audit entry. A second approval keeps the first sign-off. The report screen shows "Approved" or "Not approved yet", engineers get an "Approve diary" button, and the printed PDF says whether the engineer approved it. Add-only: C3 `reports` gains two optional fields, C5 gains one route. Reports stay visible before approval, so nothing that reads them changes.
+
+Why: C6 (`contracts/roles.md`) gives the engineer the job "approve the diary", but nothing let them do it.
+
+Who: M2, for M4 (team-assigned).
+
+## 2026-12-10 · Gemini models and a backup when the main model is busy
+
+Decision: default `GEMINI_MODEL=gemini-3.6-flash` and `GEMINI_MODEL_HARD=gemini-3.8-flash`. If the main model times out or returns 503 "high demand", the Site Analyst tries `GEMINI_MODEL_HARD` once before failing (quota and media errors still fail at once).
+
+Why: a new AI Studio key has no `gemini-flash-latest` or 2.5 models (404), and on 2026-12-10 several flash models returned 503 for minutes at a time. A walkthrough should not fail because one model is overloaded.
+
+Who: M2, for M1 (team-assigned).
