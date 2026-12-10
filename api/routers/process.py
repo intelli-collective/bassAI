@@ -6,7 +6,7 @@ Any failure sets status `failed` so the supervisor can retry the same capture.
 """
 import subprocess
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import cv2
@@ -27,6 +27,9 @@ ITEM_KEYS = {
     "attendance": "attendance", "materials": "material", "equipment": "equipment", "tasks": "task",
 }
 BATCH_LIMIT = 450  # Firestore allows 500 writes per batch; keep headroom.
+# A run lasts at most one Cloud Run request (300 s). A capture still `processing`
+# after this long lost its instance mid-run and may be claimed again.
+STALE_PROCESSING = timedelta(minutes=6)
 
 
 def _now() -> datetime:
@@ -113,6 +116,15 @@ def attach_frames(blob, media_bucket, items_ref, pid: str, cid: str, items: list
 
 
 # ---------- route ----------
+def can_claim(cap: dict, now: datetime) -> bool:
+    """`uploaded` and `failed` captures can run; so can a stuck `processing` one."""
+    status = cap.get("status")
+    if status in ("uploaded", "failed"):
+        return True
+    updated = cap.get("updatedAt")
+    return status == "processing" and isinstance(updated, datetime) and now - updated > STALE_PROCESSING
+
+
 @firestore.transactional
 def _claim_capture(transaction, cap_ref, uid: str, role: str, video_path: str):
     cap = cap_ref.get(transaction=transaction).to_dict()
@@ -120,7 +132,7 @@ def _claim_capture(transaction, cap_ref, uid: str, role: str, video_path: str):
         raise HTTPException(404, "Capture not found")
     if role != "admin" and cap.get("supervisorUid") != uid:
         raise HTTPException(403, "This capture belongs to another supervisor")
-    if cap.get("status") not in ("uploaded", "failed"):
+    if not can_claim(cap, _now()):
         raise HTTPException(409, "This capture is already being processed or reviewed")
     if cap.get("videoPath") != video_path:
         raise HTTPException(409, "Finish uploading the walkthrough before processing")

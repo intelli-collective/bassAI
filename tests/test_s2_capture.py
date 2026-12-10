@@ -1,6 +1,7 @@
 """S2 (M2) checks for /process: review items and evidence frames. No Firebase, no Gemini."""
 import json
 import shutil
+from datetime import datetime, timedelta, timezone
 import subprocess
 from pathlib import Path
 
@@ -146,3 +147,20 @@ def test_attach_frames_skips_download_without_timestamps():
             raise AssertionError("video should not be downloaded")
 
     process.attach_frames(Blob(), None, FakeCollection({}), "demo", "cap1", [("task-00", {"timestamp": None})])
+
+
+# ---------- claiming ----------
+NOW = datetime(2026, 12, 10, 9, 0, tzinfo=timezone.utc)
+
+
+@pytest.mark.parametrize("cap, claimable", [
+    ({"status": "uploaded"}, True),
+    ({"status": "failed"}, True),
+    ({"status": "ready"}, False),
+    ({"status": "confirmed"}, False),
+    ({"status": "processing", "updatedAt": NOW - timedelta(minutes=1)}, False),   # still running
+    ({"status": "processing", "updatedAt": NOW - timedelta(minutes=7)}, True),    # instance lost
+    ({"status": "processing"}, False),
+])
+def test_can_claim(cap, claimable):
+    assert process.can_claim(cap, NOW) is claimable
