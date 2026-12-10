@@ -9,7 +9,8 @@ import type { Zone } from "../lib/zoneQr";
 interface Props {
   zone: Zone;
   recorder: WalkthroughRecorder;
-  onChangeZone: () => void;
+  /** Omit when the zone is fixed (finishing an existing capture). */
+  onChangeZone?: () => void;
   onUpload: () => void;
   /** Upload error raised before a capture exists (for example, an unknown zone). */
   uploadError?: string;

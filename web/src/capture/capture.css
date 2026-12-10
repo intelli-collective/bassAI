@@ -44,6 +44,15 @@
 .capture-picker input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .capture-workspace :focus-visible, .capture-picker:focus-within { outline: 2px solid var(--capture-accent); outline-offset: 3px; }
 
+/* Step 3: status tones (text and color together) */
+.capture-status[data-tone="progress"] { border-color: #c9d9e8; }
+.capture-status[data-tone="progress"] h2 { color: #335977; }
+.capture-status[data-tone="ready"] { border-color: #bcd9cb; background: #e2f0e9; }
+.capture-status[data-tone="ready"] h2 { color: var(--capture-accent); }
+.capture-status[data-tone="attention"] h2 { color: #a33139; }
+.capture-indeterminate { height: .5rem; }
+.capture-indeterminate:indeterminate { accent-color: #335977; }
+
 /* Step 2: recording */
 .capture-timer { font-variant-numeric: tabular-nums; }
 .capture-hint { margin-top: .5rem; padding: .5rem .7rem; border-radius: 8px; background: #fff0d1; color: #795213; font-size: .85rem; }
