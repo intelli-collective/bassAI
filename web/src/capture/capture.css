@@ -44,6 +44,10 @@
 .capture-picker input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .capture-workspace :focus-visible, .capture-picker:focus-within { outline: 2px solid var(--capture-accent); outline-offset: 3px; }
 
+/* Step 2: recording */
+.capture-timer { font-variant-numeric: tabular-nums; }
+.capture-hint { margin-top: .5rem; padding: .5rem .7rem; border-radius: 8px; background: #fff0d1; color: #795213; font-size: .85rem; }
+
 /* Step 1: zone QR */
 .capture-scan-frame { aspect-ratio: 4 / 3; }
 .capture-scan-frame .capture-camera { padding: 1rem; text-align: center; }
