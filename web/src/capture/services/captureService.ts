@@ -1,8 +1,8 @@
 import { addDoc, collection, doc, getDoc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { ref, uploadBytesResumable } from "firebase/storage";
-import { api } from "../shared/api";
-import { auth, db, PROJECT_ID, storage } from "../shared/firebase";
-import type { CaptureDoc, CaptureStatus } from "../shared/types";
+import { api } from "../../shared/api";
+import { auth, db, PROJECT_ID, storage } from "../../shared/firebase";
+import type { CaptureDoc, CaptureStatus } from "../../shared/types";
 
 const project = doc(db, "projects", PROJECT_ID);
 
