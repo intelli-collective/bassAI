@@ -76,3 +76,12 @@ The emulators load saved data from `.emulator-data/` when they start and save it
 
 - Phones cannot use the camera over plain http from your laptop's IP address. Test phones on the deployed site.
 - `VITE_USE_EMULATORS` works only with `npm run dev`; production builds ignore it.
+
+## Run the tests
+
+| Command | What it checks |
+| --- | --- |
+| `.venv\Scripts\python -m pytest -q tests engine` | Unit tests, no emulators (about 10 s) |
+| `npm run test:emulators` | The full chain on fresh emulators: security rules, upload, `/process`, confirm, pay for 3 workers, report, WhatsApp (about 1 minute) |
+
+`npm run test:emulators` starts its own emulators for the project `demo-bassai-test`, so stop `npm run emulators` first (same ports). It never reads or changes your saved demo data. CI runs both on every pull request.
