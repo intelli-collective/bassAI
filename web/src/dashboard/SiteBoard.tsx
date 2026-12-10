@@ -131,7 +131,7 @@ export default function SiteBoard({ role }: { role: Role }) {
                           title={`${f.name}: ${t(s.label)}`}>
                           <span className="block text-sm font-semibold">{t(s.label)}</span>
                           <span className="site-note block text-xs">
-                            {f.latest ? `${f.latest} (${f.lastDate})` : "Nothing confirmed here yet"}
+                            {f.latest ? `${f.latest} (${f.lastDate})` : t("No work confirmed here yet")}
                           </span>
                           {f.openDefects > 0 && (
                             <span className="site-tag">{f.openDefects} open defect{f.openDefects === 1 ? "" : "s"}</span>
@@ -153,7 +153,7 @@ export default function SiteBoard({ role }: { role: Role }) {
             <span className={`inline-block h-3 w-5 rounded-sm border border-[#DCE5DF] ${STATE[k].slab}`} />{t(STATE[k].label)}
           </li>
         ))}
-        <li className="flex items-center gap-2"><span className="site-tape-swatch inline-block h-3 w-5 rounded-sm" />Open defect</li>
+        <li className="flex items-center gap-2"><span className="site-tape-swatch inline-block h-3 w-5 rounded-sm" />{t("Open defect")}</li>
       </ul>
     </section>
   );

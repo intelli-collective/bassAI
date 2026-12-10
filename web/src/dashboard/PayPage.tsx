@@ -102,7 +102,7 @@ export default function PayPage() {
             </Card>
             <Card className="print-plain relative overflow-x-auto p-0">
               <table className="w-full min-w-[640px] text-sm">
-                <caption className="sr-only">Pay sheet for the week starting {week}</caption>
+                <caption className="sr-only">{t("Pay sheet for the week starting")} {week}</caption>
                 <thead className="bg-[#F6F8F7] text-left text-xs text-[#596961]">
                   <tr>
                     <th className="px-3 py-2">{t("Worker")}</th><th className="px-3 py-2 text-right">{t("Full")}</th>

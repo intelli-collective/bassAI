@@ -201,7 +201,7 @@ export default function InsightsPage({ role }: { role: Role }) {
               <li key={z.zoneId} className="flex items-start justify-between gap-3 rounded-lg bg-[#F6F8F7] p-3">
                 <div>
                   <p className="text-sm font-medium">{z.name}</p>
-                  <p className="text-xs text-[#596961]">{z.latest ? `${z.latest} (${z.lastDate})` : "Nothing confirmed in the last 30 days"}</p>
+                  <p className="text-xs text-[#596961]">{z.latest ? `${z.latest} (${z.lastDate})` : t("No work confirmed in the last 30 days")}</p>
                 </div>
                 <Pill tone={z.state === "completed" ? "success" : z.state === "no_record" ? "neutral" : "processing"}>{t(ZONE_LABEL[z.state] ?? z.state)}</Pill>
               </li>
@@ -211,7 +211,7 @@ export default function InsightsPage({ role }: { role: Role }) {
       ) : null}
 
       <p className="no-print mt-4 text-xs text-[#596961]">
-        Full written summary: <Link to="/dashboard/progress" className="text-[#215A4B] hover:underline">{t("Owner summary")}</Link>
+        {t("Full written summary")}: <Link to="/dashboard/progress" className="text-[#215A4B] hover:underline">{t("Owner summary")}</Link>
       </p>
     </section>
   );

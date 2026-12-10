@@ -58,6 +58,14 @@ def test_worker_message_template_has_exact_numbers():
     assert unknown_numbers(en, allowed_numbers(pay)) == []
 
 
+def test_worker_message_says_one_day_not_one_days():
+    one = PayRow(worker_id="W-01", days=1, rate=3500, amount=3500)
+    text = templates.render_worker_message(Worker(id="W-01", name="Nimal"), [], one, "en")
+    assert "worked 1 day at" in text
+    half = PayRow(worker_id="W-01", days=0.5, rate=3500, amount=1750)
+    assert "days at" in templates.render_worker_message(Worker(id="W-01", name="Nimal"), [], half, "en")
+
+
 def test_report_template_engineer_and_owner():
     eng = templates.render_report(_records(), "engineer", "en")
     assert "Crack in column near the stairs" in eng and "AI noticed, confirmed" in eng

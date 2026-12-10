@@ -18,7 +18,7 @@ export default function EvidencePhoto({ path, label, allowed = true }: { path: s
   }, [path, allowed]);
 
   const reason = !allowed ? "Evidence photos are for engineers and supervisors." :
-    !path ? "No photo for this item." : failed ? t("Photo unavailable.") : t("Loading photo…");
+    !path ? t("No photo for this item.") : failed ? t("Photo unavailable.") : t("Loading photo…");
 
   return (
     <figure className="overflow-hidden rounded-xl border border-[#DCE5DF] bg-[#F6F8F7]">
