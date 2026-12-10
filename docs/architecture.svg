@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="DM Sans, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#596961"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#215A4B"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="700" fill="#FFFFFF"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#18241F">SiteSync architecture</text>
+
+  <text x="40" y="84" font-size="13" font-weight="700" fill="#596961">USERS</text>
+  <text x="380" y="84" font-size="13" font-weight="700" fill="#596961">FIREBASE AND CLOUD RUN</text>
+  <text x="730" y="84" font-size="13" font-weight="700" fill="#596961">AI ENGINE AND MEDIA</text>
+  <text x="1020" y="84" font-size="13" font-weight="700" fill="#596961">OUTPUTS</text>
+
+  <!-- Users -->
+  <rect x="40" y="110" width="240" height="120" rx="12" fill="#FFFFFF" stroke="#DCE5DF" stroke-width="2"/>
+  <text x="58" y="142" font-size="16" font-weight="700" fill="#18241F">Supervisor phone (PWA)</text>
+  <text x="58" y="172" font-size="14" fill="#596961">Record walk</text>
+  <text x="58" y="196" font-size="14" fill="#596961">Review and confirm</text>
+
+  <rect x="40" y="450" width="240" height="120" rx="12" fill="#FFFFFF" stroke="#DCE5DF" stroke-width="2"/>
+  <text x="58" y="482" font-size="16" font-weight="700" fill="#18241F">Engineer / Owner browser</text>
+  <text x="58" y="512" font-size="14" fill="#596961">Dashboard</text>
+  <text x="58" y="536" font-size="14" fill="#596961">Insights</text>
+
+  <!-- Firebase -->
+  <rect x="380" y="110" width="260" height="120" rx="12" fill="#FFF0D1" stroke="#D07A2A" stroke-width="2"/>
+  <text x="398" y="142" font-size="16" font-weight="700" fill="#18241F">Firebase</text>
+  <text x="398" y="172" font-size="14" fill="#18241F">Auth, Firestore, Storage</text>
+  <text x="398" y="196" font-size="14" fill="#596961">Videos, frames, records</text>
+
+  <!-- Cloud Run -->
+  <rect x="380" y="290" width="260" height="170" rx="12" fill="#E2F0E9" stroke="#215A4B" stroke-width="2"/>
+  <text x="398" y="322" font-size="16" font-weight="700" fill="#18241F">Cloud Run API (FastAPI)</text>
+  <text x="398" y="352" font-size="14" fill="#18241F">/process   /confirm</text>
+  <text x="398" y="376" font-size="14" fill="#18241F">/paysheet   /reports</text>
+  <text x="398" y="400" font-size="14" fill="#18241F">/message</text>
+  <text x="398" y="436" font-size="13" fill="#596961">Pay is computed here by code</text>
+
+  <!-- AI engine -->
+  <rect x="730" y="250" width="250" height="190" rx="12" fill="#E6EEF6" stroke="#335977" stroke-width="2"/>
+  <text x="748" y="282" font-size="16" font-weight="700" fill="#18241F">AI engine</text>
+  <text x="748" y="312" font-size="14" fill="#18241F">Gemini via Vertex AI</text>
+  <text x="748" y="336" font-size="14" fill="#18241F">ADK: Site Analyst, Verifier</text>
+  <text x="748" y="360" font-size="14" fill="#18241F">Reporter + number guard</text>
+  <text x="748" y="396" font-size="13" fill="#596961">Gemini words the text;</text>
+  <text x="748" y="416" font-size="13" fill="#596961">numbers come from code</text>
+
+  <!-- ffmpeg -->
+  <rect x="730" y="500" width="250" height="70" rx="12" fill="#FFFFFF" stroke="#DCE5DF" stroke-width="2"/>
+  <text x="748" y="530" font-size="16" font-weight="700" fill="#18241F">ffmpeg frames</text>
+  <text x="748" y="552" font-size="14" fill="#596961">Evidence photo per finding</text>
+
+  <!-- Outputs -->
+  <rect x="1020" y="110" width="160" height="90" rx="12" fill="#FFFFFF" stroke="#DCE5DF" stroke-width="2"/>
+  <text x="1040" y="148" font-size="16" font-weight="700" fill="#18241F">PDF report</text>
+  <text x="1040" y="172" font-size="14" fill="#596961">Diary, defects</text>
+
+  <rect x="1020" y="270" width="160" height="110" rx="12" fill="#FFFFFF" stroke="#DCE5DF" stroke-width="2"/>
+  <text x="1040" y="304" font-size="16" font-weight="700" fill="#18241F">WhatsApp</text>
+  <text x="1040" y="328" font-size="14" fill="#596961">wa.me links</text>
+  <text x="1040" y="350" font-size="14" fill="#596961">to workers</text>
+
+  <rect x="1020" y="450" width="160" height="90" rx="12" fill="#FFFFFF" stroke="#DCE5DF" stroke-width="2"/>
+  <text x="1040" y="488" font-size="16" font-weight="700" fill="#18241F">Owner insights</text>
+  <text x="1040" y="512" font-size="14" fill="#596961">Decisions, charts</text>
+
+  <!-- Arrows -->
+  <line x1="280" y1="150" x2="378" y2="150" stroke="#596961" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="329" y="138" font-size="13" fill="#18241F" text-anchor="middle">upload video</text>
+
+  <path d="M280,205 L330,205 L330,330 L378,330" fill="none" stroke="#596961" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="290" y="256" font-size="13" fill="#18241F">confirmed</text>
+  <text x="290" y="274" font-size="13" fill="#18241F">items</text>
+
+  <line x1="510" y1="288" x2="510" y2="232" stroke="#596961" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="522" y="264" font-size="13" fill="#18241F">records</text>
+
+  <line x1="640" y1="340" x2="728" y2="340" stroke="#215A4B" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="684" y="328" font-size="13" fill="#18241F" text-anchor="middle">analyze</text>
+
+  <path d="M560,460 L560,535 L728,535" fill="none" stroke="#596961" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="600" y="524" font-size="13" fill="#18241F">cut frames</text>
+
+  <path d="M280,490 L330,490 L330,420 L378,420" fill="none" stroke="#596961" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="290" y="440" font-size="13" fill="#18241F">request</text>
+  <text x="290" y="458" font-size="13" fill="#18241F">report</text>
+
+  <path d="M980,290 L1000,290 L1000,155 L1018,155" fill="none" stroke="#215A4B" stroke-width="2" marker-end="url(#arrG)"/>
+  <line x1="980" y1="325" x2="1018" y2="325" stroke="#215A4B" stroke-width="2" marker-end="url(#arrG)"/>
+  <path d="M980,400 L1000,400 L1000,495 L1018,495" fill="none" stroke="#215A4B" stroke-width="2" marker-end="url(#arrG)"/>
+
+  <text x="40" y="650" font-size="13" fill="#596961">The supervisor confirms every item. Code computes pay and counts. Gemini only words reports and messages.</text>
+</svg>

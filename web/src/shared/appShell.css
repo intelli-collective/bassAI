@@ -78,3 +78,20 @@ html { scroll-behavior: smooth; scroll-padding-top: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .app-blocked { animation: none; } .app-nav-link:active { transform: none; } }
 @media print { .app-rail, .auth-session { display: none !important; } .app-rail ~ main { margin-left: 0 !important; } .app-rail ~ main { background: #fff; } }
+
+/* Waiting for access (new accounts with no role yet) */
+.app-waiting { max-width: 520px; margin: clamp(32px, 10vh, 96px) auto; padding: 28px; border: 1px solid #dce5df; border-radius: 14px; background: #fff; color: #18241f; animation: baas-shell-pop 260ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.app-waiting-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #e2f0e9; color: #215a4b; }
+.app-waiting-icon svg { width: 24px; height: 24px; }
+.app-waiting h1 { margin-top: 16px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.app-waiting > p { margin-top: 8px; color: #596961; font-size: 14px; line-height: 1.55; }
+.app-waiting-id { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 10px 12px; border-radius: 10px; background: #f6f8f7; }
+.app-waiting-label { display: block; font-size: 12px; color: #596961; }
+.app-waiting-id code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #18241f; }
+.app-waiting-id button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 8px; background: #215a4b; color: #fff; font-size: 13px; font-weight: 600; transition: transform 120ms ease-out; }
+.app-waiting-id button:active { transform: scale(0.97); }
+.app-waiting-steps { display: grid; gap: 6px; margin-top: 18px; padding-left: 20px; list-style: decimal; color: #18241f; font-size: 14px; }
+.app-waiting-live { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: #596961; font-size: 13px; }
+.app-waiting-live span { width: 8px; height: 8px; border-radius: 50%; background: #2f8f6f; animation: app-live 1.6s ease-in-out infinite; }
+@keyframes app-live { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .app-waiting { animation: none; } .app-waiting-live span { animation: none; } }

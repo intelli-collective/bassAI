@@ -1,7 +1,8 @@
 // Shared (add-only): the app frame. Desktop: left rail with the user's screens grouped by job.
 // Phone: compact top bar and a scrolling row of the same links. Plus route guards (C6 roles).
 import { t, useLanguage } from "./i18n";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { auth } from "./firebase";
 import { Navigate, NavLink } from "react-router-dom";
 import type { Role } from "./types";
 import { hasRole, useRole } from "./useRole";
@@ -130,11 +131,53 @@ function Blocked({ title, message }: { title: string; message: string }) {
   );
 }
 
+/**
+ * A signed-in account with no role on this project yet (for example right after sign up).
+ * The role listener is live, so this screen opens the right home as soon as an admin adds them.
+ */
+function WaitingForAccess({ error }: { error: string | null }) {
+  const user = auth.currentUser;
+  const [copied, setCopied] = useState(false);
+  const notMember = !error || /not a member/i.test(error);
+  async function copyId() {
+    if (!user) return;
+    try { await navigator.clipboard.writeText(user.uid); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
+  }
+  return (
+    <section className="app-waiting" aria-labelledby="waiting-title">
+      <span className="app-waiting-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+        </svg>
+      </span>
+      <h1 id="waiting-title">{t("Waiting for access")}</h1>
+      <p>{notMember
+        ? t("Your account is ready. Ask your project admin to add you to the project and choose your role. This page opens your screens as soon as they do.")
+        : error}</p>
+      {user && (
+        <div className="app-waiting-id">
+          <span className="min-w-0">
+            <span className="app-waiting-label">{user.email ?? t("Your account")}</span>
+            <code title={user.uid}>{user.uid}</code>
+          </span>
+          <button type="button" onClick={() => void copyId()}>{copied ? t("Copied") : t("Copy user ID")}</button>
+        </div>
+      )}
+      <ol className="app-waiting-steps">
+        <li>{t("Send your user ID to your project admin.")}</li>
+        <li>{t("They add you on the Team page as a supervisor, engineer or owner.")}</li>
+        <li>{t("Keep this page open. It updates by itself.")}</li>
+      </ol>
+      <p className="app-waiting-live" role="status"><span aria-hidden="true" />{t("Checking for access")}</p>
+    </section>
+  );
+}
+
 /** Renders children only for the allowed roles; others get a clear message. */
 export function RequireRole({ allow, children }: { allow: Role[]; children: ReactNode }) {
   const { loading, role, error } = useRole();
   if (loading) return <ShellLoading />;
-  if (!role) return <Blocked title={t("No access yet")} message={error ?? "You are not a member of this project."} />;
+  if (!role) return <WaitingForAccess error={error} />;
   if (!hasRole(role, allow)) {
     return <Blocked title={t("Not available for your role")} message={`This screen is for ${[...allow, "admin"].join(", ").replace(/, ([^,]*)$/, " and $1")} accounts. You are signed in as ${role}.`} />;
   }
@@ -145,7 +188,7 @@ export function RequireRole({ allow, children }: { allow: Role[]; children: Reac
 export function RoleHome() {
   const { loading, role, error } = useRole();
   if (loading) return <ShellLoading />;
-  if (!role) return <Blocked title={t("No access yet")} message={error ?? "You are not a member of this project."} />;
+  if (!role) return <WaitingForAccess error={error} />;
   const home = role === "supervisor" ? "/capture" : role === "owner" ? "/dashboard/insights" : "/dashboard/diary";
   return <Navigate to={home} replace />;
 }
