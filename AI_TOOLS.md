@@ -9,6 +9,7 @@ The submission must list every AI tool used. Add a line when you use a new one.
 | Google Antigravity | Coding environment (bonus screenshot) | All |
 | Claude | Planning and project scaffold | Hirusha |
 | Claude (Anthropic) | Code and UI for the S4 dashboard, reporter number guard, tests, docs | M4 |
+| Claude Code (Anthropic) | S2 capture and platform: zone QR scan, phone recording states, upload and analysis recovery, `/process` fixes (stale items, stuck captures), C5 error envelope, Firebase emulator setup, tests and docs. Every change went through a reviewed pull request | M2 |
 | Gemini (in product) | Reporter wording for reports, owner decisions, WhatsApp messages (number-guarded) | M4 |
 
 ## How we kept AI output trustworthy

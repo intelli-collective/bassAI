@@ -1,26 +1,29 @@
 # S2 Capture and platform status
-Owner: M2 · Last updated: 2026-12-10 12:00
+Owner: M2 · Last updated: 2026-12-10 18:00
 
 ## Done
-- Branded email/password sign-in, password recovery and sign-out; role guards and home routes in the shared shell (with M4).
+- Sign-in, password recovery and sign-out; role guards and home routes in the shared shell (with M4).
 - Slice 1: upload, `videoPath` saved before `/process`, atomic claim, pending review items.
-- Slice 2 (`feat/m2-qr-zone-scan`, `feat/m2-phone-recording`): zone QR scan (`baas:{pid}:{zoneId}`) checked against the project and its zones, manual zone list as fallback; MP4 type negotiation, permission/device error states, timer with 5-minute stop, no-microphone warning, phone camera-app fallback.
-- Slice 3 (`fix/m2-reprocess-stale-items`): retries replace review items in batches, so no stale pending items; ffmpeg frame test; stuck `processing` captures can be retried after 6 minutes.
-- Slice 4: removed the unused starter `shared/AuthGate.tsx` (`refactor/m2-remove-legacy-auth-gate`).
-- Slice 5 (`feat/m2-capture-recovery`): retry upload and analysis on the same capture, refresh recovery from `?captureId=`, offline notice, repeat-tap guard.
-- C5 error envelope for all HTTP errors; shared `api()` never throws on network or non-JSON replies (`fix/m2-c5-error-envelope`).
-- Architecture diagram in `docs/ARCHITECTURE.md`; device test plan in `docs/testing/s2-device-test-plan.md`.
+- Slice 2: zone QR scan (`baas:{pid}:{zoneId}`) checked against the project, manual zone list as fallback; MP4 recording with permission and device states, timer with a 5-minute stop, no-microphone warning, phone camera-app fallback (PRs #13, #14).
+- Slice 3: retries replace review items, so no stale pending items; ffmpeg frame test; a capture stuck in `processing` can be retried after 6 minutes (PR #10).
+- Slice 4: removed the unused starter `shared/AuthGate.tsx` (PR #12).
+- Slice 5: retry upload and analysis on the same capture, refresh recovery from `?captureId=`, offline notice, repeat-tap guard (PR #15).
+- C5 error envelope for every API error; shared `api()` never throws (PR #11).
+- Local Firebase emulators (`npm run emulators`, `scripts/dev_emulator_setup.py`, `docs/LOCAL_DEV.md`). Full capture path verified on them through the repo's rules: upload → `/process` → ready with 13 pending items and 8 evidence frames (PR #17).
+- Architecture diagram (`docs/ARCHITECTURE.md`), device test plan (`docs/testing/s2-device-test-plan.md`), M2 entry in `AI_TOOLS.md`.
 
 ## In progress
-- PR review and merge of the branches above (merge order in each PR).
+- Demo without the Blaze plan: run on the emulators on one laptop, real Gemini through an AI Studio key (`GEMINI_BACKEND=studio`) with M1.
 
 ## Next
-- Run the device test plan on two Android phones and one laptop; record results.
-- Real AI swap (I2) with M1 on the shared deployment; five-video end-to-end run with M1, M3, M4.
+- Run the device test plan: laptop end to end; phones record with the camera app and the clip is uploaded with "Choose file".
+- Five-video end-to-end run with M1, M3 and M4 on the emulator setup.
+- Architecture section and Antigravity screenshots for the submission (pick `docs/ARCHITECTURE.md` diagram or `docs/architecture.svg`).
 
 ## Blocked on
-- Shared Firebase configuration, seeded supervisor login and deployed API URL for the device run (waiting for M3 seed and team deploy).
+- Hosted deploy (I1): Cloud Run and Cloud Storage need the Blaze plan, which the team cannot enable now. Fallback in use: local backend for the demo (build plan, Risks).
+- Real AI: an AI Studio Gemini API key in `.env` (waiting for M1).
 
 ## Contract changes requested
-- None. Error responses now follow the existing C5 envelope.
-- Note for the team: the build plan moves the idle-equipment alert to M3, but `AGENTS.md` and `api/routers/alerts.py` still list it as S2. Please confirm the owner.
+- None.
+- Team to confirm: the build plan moves the idle-equipment alert to M3, but `AGENTS.md` and `api/routers/alerts.py` still list it as S2.
