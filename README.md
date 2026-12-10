@@ -146,39 +146,21 @@ System status page showing which parts are live and which run in test mode.
 
 ## Run it locally
 
-Requirements: Python 3.12, Node 20+, Java 21+ (for the Firebase emulators), ffmpeg, Firebase CLI (`npm install -g firebase-tools`).
+The quickest way runs everything on your computer with the Firebase emulators: no Firebase account, billing or internet is needed, and the AI uses fixtures (`MOCK_AI=true`). Full steps are in [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md). In short:
 
-The easiest way runs everything on your computer with the Firebase emulators. You need no Firebase account, no billing and no access to the team's project.
+| Terminal | Command |
+| --- | --- |
+| 1. Emulators | `npm run emulators` |
+| 2. Demo accounts and data (after each emulator start) | `python scripts/dev_emulator_setup.py` |
+| 3. API (repo root) | `uvicorn api.main:app --reload --port 8080` |
+| 4. Web | `cd web && npm run dev` |
 
-```bash
-# 1. Backend and engine (repo root)
-python -m venv .venv && source .venv/bin/activate   # Windows Git Bash: source .venv/Scripts/activate
-pip install -r requirements.txt
-cp .env.emulator.example .env
-
-# 2. Frontend
-cd web && npm install && cp .env.emulator.example .env.local && cd ..
-
-# 3. Terminal 1: Firebase emulators (keeps data between runs in emulator-data/)
-firebase emulators:start --project demo-sitesync --import=emulator-data --export-on-exit
-
-# 4. Terminal 2, first time only: demo sign-in accounts and the demo project
-python scripts/emulator_setup.py
-
-# 5. Terminal 2: API
-uvicorn api.main:app --reload --port 8080
-
-# 6. Terminal 3: web app
-cd web && npm run dev
-```
-
-Open http://localhost:5173 and sign in as `engineer@demo.test`, `supervisor1@demo.test`, `owner@demo.test` or `admin@demo.test`, all with the password `sitesync-demo`. The Emulator UI at http://127.0.0.1:4000 shows the accounts, Firestore data and uploaded files. On the first start without `emulator-data/`, Firebase prints a warning that it has nothing to import; that is expected.
+Sign in at http://localhost:5173 as `engineer@demo.test`, `supervisor1@demo.test`, `owner@demo.test` or `admin@demo.test` with the password `demo1234`. The Emulator UI at http://127.0.0.1:4000 shows the accounts, data and uploaded files.
 
 Notes:
 
 - `MOCK_AI=true` makes the engine return fixtures, so no Gemini access is needed. Reports and WhatsApp messages are then built by the code templates from your confirmed records.
-- The emulator project ID must start with `demo-`; the API and `scripts/emulator_setup.py` refuse to use emulator settings with a real project.
-- To use the real Firebase project instead, copy `.env.example` and `web/.env.example`, fill in the values, run `python scripts/seed.py --uid-map uids.json` and `firebase deploy --only firestore:rules`. Cloud Storage for Firebase needs the Blaze plan.
+- To use a real Firebase project instead, fill in `.env.example` and `web/.env.example`, run `python scripts/seed.py --uid-map uids.json` and `firebase deploy --only firestore:rules`. Cloud Storage for Firebase needs the Blaze plan.
 - `DEV_AUTH_BYPASS=true` skips the token check (uid `dev`, role admin). Use it for local work only, never on Cloud Run.
 - For real AI set `MOCK_AI=false`, `GEMINI_BACKEND` (`vertex` or `studio`), and `GOOGLE_CLOUD_PROJECT` (Vertex) or `GEMINI_API_KEY` (AI Studio).
 
