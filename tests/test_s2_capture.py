@@ -164,3 +164,14 @@ NOW = datetime(2026, 12, 10, 9, 0, tzinfo=timezone.utc)
 ])
 def test_can_claim(cap, claimable):
     assert process.can_claim(cap, NOW) is claimable
+
+
+def test_demo_rate_limit_allows_n_per_hour_then_refuses():
+    from api.routers import process
+
+    process._recent_analyses.clear()
+    assert all(process.take_analysis_slot(100.0 + i, limit=3) for i in range(3))
+    assert not process.take_analysis_slot(200.0, limit=3)
+    assert process.take_analysis_slot(100.0 + 3600, limit=3)      # the oldest one has aged out
+    assert all(process.take_analysis_slot(1.0, limit=0) for _ in range(10))   # 0 = no limit
+    process._recent_analyses.clear()

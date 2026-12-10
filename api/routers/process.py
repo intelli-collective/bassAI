@@ -4,8 +4,12 @@ Flow: claim the capture (status `processing`) -> engine.analyze() -> replace the
 capture's review items -> cut an evidence frame per timestamp -> status `ready`.
 Any failure sets status `failed` so the supervisor can retry the same capture.
 """
+import os
 import subprocess
 import tempfile
+import threading
+import time
+from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -141,9 +145,31 @@ def _claim_capture(transaction, cap_ref, uid: str, role: str, video_path: str):
     return cap
 
 
+# Public demo guard (deploy/hf-space): at most N analyses per hour across all users, so a shared
+# Gemini key can't be drained. 0 or unset = no limit (local and team use).
+DEMO_MAX_ANALYSES_PER_HOUR = int(os.getenv("DEMO_MAX_ANALYSES_PER_HOUR", "0") or 0)
+_recent_analyses: deque[float] = deque()
+_rate_lock = threading.Lock()
+
+
+def take_analysis_slot(now: float, limit: int = 0, window: float = 3600.0) -> bool:
+    """True if another analysis may start now; records it. Always True when limit is 0."""
+    if limit <= 0:
+        return True
+    with _rate_lock:
+        while _recent_analyses and now - _recent_analyses[0] >= window:
+            _recent_analyses.popleft()
+        if len(_recent_analyses) >= limit:
+            return False
+        _recent_analyses.append(now)
+        return True
+
+
 @router.post("/captures/{pid}/{cid}/process")
 def process_capture(pid: str, cid: str, uid: str = UidDep):
     role = require(pid, uid, "supervisor")
+    if not take_analysis_slot(time.monotonic(), DEMO_MAX_ANALYSES_PER_HOUR):
+        raise HTTPException(429, "The public demo has reached its analyses for this hour. Please try again later.")
     client = db()
     cap_ref = project_ref(pid).collection("captures").document(cid)
     video_path = f"projects/{pid}/captures/{cid}/video.mp4"

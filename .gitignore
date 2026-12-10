@@ -23,3 +23,6 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 storage-debug.log
+
+# Free demo upload folder (npm run space:prepare)
+.hf-space/
