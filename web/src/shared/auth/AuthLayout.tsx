@@ -1,14 +1,23 @@
 import type { ReactNode } from "react";
 import cover from "./construction-cover.webp";
+import joinCover from "./construction-join.webp";
 import "./auth.css";
 
-export function AuthLayout({ title, description, children }: {
-  title: string;
-  description?: string;
-  children?: ReactNode;
-}) {
+export type AuthSide = "sign-in" | "sign-up";
+
+const photos: Record<AuthSide, { src: string; caption: string }> = {
+  "sign-in": { src: cover, caption: "Walk the site, talk, and the day's records are ready." },
+  "sign-up": { src: joinCover, caption: "Bring your supervisors, engineers and owners onto one site record." },
+};
+
+/**
+ * Persistent frame for the auth screens. It stays mounted while the route changes,
+ * so switching between sign in and sign up slides the photo to the other side
+ * instead of re-rendering the page.
+ */
+export function AuthFrame({ side = "sign-in", children }: { side?: AuthSide; children?: ReactNode }) {
   return (
-    <main className="auth-layout">
+    <main className="auth-layout" data-side={side}>
       <div className="auth-panel">
         <div className="auth-brand">
           <span className="auth-brand-mark" aria-hidden="true">
@@ -18,16 +27,44 @@ export function AuthLayout({ title, description, children }: {
           </span>
           SiteSync
         </div>
-        <section className="auth-content" aria-labelledby="auth-title">
-          <h1 id="auth-title">{title}</h1>
-          {description && <p className="auth-description">{description}</p>}
-          {children}
-        </section>
+        {children}
       </div>
-      <picture className="auth-cover">
-        <source media="(min-width: 768px)" srcSet={cover} />
-        <img alt="" width="640" height="844" />
-      </picture>
+      <div className="auth-cover" aria-hidden="true">
+        {(Object.keys(photos) as AuthSide[]).map((key) => (
+          <figure key={key} className="auth-photo" data-active={key === side}>
+            <img src={photos[key].src} alt="" width="640" height="640" loading={key === "sign-in" ? "eager" : "lazy"} />
+            <figcaption>{photos[key].caption}</figcaption>
+          </figure>
+        ))}
+      </div>
     </main>
+  );
+}
+
+/** Title, description and form for one auth screen. Keyed by the screen so it fades in on change. */
+export function AuthContent({ title, description, children }: {
+  title: string;
+  description?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="auth-content" aria-labelledby="auth-title">
+      <h1 id="auth-title">{title}</h1>
+      {description && <p className="auth-description">{description}</p>}
+      {children}
+    </section>
+  );
+}
+
+/** Stand-alone screen (used while the session loads). */
+export function AuthLayout({ title, description, children }: {
+  title: string;
+  description?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <AuthFrame>
+      <AuthContent title={title} description={description}>{children}</AuthContent>
+    </AuthFrame>
   );
 }

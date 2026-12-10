@@ -1,15 +1,16 @@
 import { FirebaseError } from "firebase/app";
 import {
-  confirmPasswordReset, GoogleAuthProvider, sendPasswordResetEmail,
-  signInWithEmailAndPassword, signInWithPopup, verifyPasswordResetCode,
+  confirmPasswordReset, createUserWithEmailAndPassword, GoogleAuthProvider, sendPasswordResetEmail,
+  signInWithEmailAndPassword, signInWithPopup, updateProfile, verifyPasswordResetCode,
 } from "firebase/auth";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { AuthLayout } from "./AuthLayout";
+import { AuthContent, AuthFrame } from "./AuthLayout";
 
 export const authPaths = {
   signIn: "/sign-in",
+  signUp: "/sign-up",
   forgot: "/forgot-password",
   checkEmail: "/check-email",
   reset: "/reset-password",
@@ -28,7 +29,7 @@ function errorMessage(error: unknown) {
         return "Email or password is incorrect.";
       case "auth/weak-password":
       case "auth/password-does-not-meet-requirements":
-        return "Choose a stronger password that meets your project's password policy.";
+        return "Choose a stronger password: at least 8 characters, with letters and numbers.";
       case "auth/expired-action-code":
       case "auth/invalid-action-code":
         return "This reset link is invalid or has expired. Request a new link to continue.";
@@ -36,6 +37,12 @@ function errorMessage(error: unknown) {
         return "Could not connect. Check your connection and try again.";
       case "auth/too-many-requests":
         return "Too many attempts. Wait a moment and try again.";
+      case "auth/email-already-in-use":
+        return "An account already uses this email. Sign in instead, or reset your password.";
+      case "auth/invalid-email":
+        return "Enter a valid email address.";
+      case "auth/operation-not-allowed":
+        return "Email sign-up is turned off for this project. Ask your project admin to create your account.";
       case "auth/popup-closed-by-user":
         return "Google sign-in was closed. Try again when you're ready.";
     }
@@ -78,6 +85,70 @@ function BackToSignIn({ returnTo, primary = false }: { returnTo?: string; primar
   );
 }
 
+function AuthTabs({ active, returnTo }: { active: "sign-in" | "sign-up"; returnTo?: string }) {
+  return (
+    <nav className="auth-tabs" data-active={active} aria-label="Account">
+      <span className="auth-tabs-thumb" aria-hidden="true" />
+      <Link to={authPaths.signIn} state={{ returnTo }} replace aria-current={active === "sign-in" ? "page" : undefined}>
+        Sign in
+      </Link>
+      <Link to={authPaths.signUp} state={{ returnTo }} replace aria-current={active === "sign-up" ? "page" : undefined}>
+        Create account
+      </Link>
+    </nav>
+  );
+}
+
+function SignUp({ returnTo }: { returnTo?: string }) {
+  const { submit, pending, error, setError } = useSubmission();
+
+  function signUp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name")).trim();
+    const password = String(form.get("password"));
+    if (password.length < 8) { setError("Use at least 8 characters for your password."); return; }
+    if (password !== form.get("confirmPassword")) { setError("Passwords do not match."); return; }
+    void submit(async () => {
+      const created = await createUserWithEmailAndPassword(auth, String(form.get("email")).trim(), password);
+      if (name) await updateProfile(created.user, { displayName: name }).catch(() => undefined);
+    });
+  }
+
+  return (
+    <AuthContent title="Create your account"
+      description="Your project admin gives you a role after you sign up. Workers don't need an account.">
+      <AuthTabs active="sign-up" returnTo={returnTo} />
+      <form className="auth-form" onSubmit={signUp}>
+        <div className="auth-field">
+          <label htmlFor="sign-up-name">Full name</label>
+          <input id="sign-up-name" name="name" type="text" autoComplete="name" placeholder="Nimal Perera" required />
+        </div>
+        <div className="auth-field">
+          <label htmlFor="sign-up-email">Work email</label>
+          <input id="sign-up-email" name="email" type="email" autoComplete="email" placeholder="you@company.lk" required />
+        </div>
+        <div className="auth-field-pair">
+          <div className="auth-field">
+            <label htmlFor="sign-up-password">Password</label>
+            <input id="sign-up-password" name="password" type="password" autoComplete="new-password"
+              placeholder="8+ characters" minLength={8} required />
+          </div>
+          <div className="auth-field">
+            <label htmlFor="sign-up-confirm">Confirm password</label>
+            <input id="sign-up-confirm" name="confirmPassword" type="password" autoComplete="new-password"
+              placeholder="Re-enter it" required />
+          </div>
+        </div>
+        <ErrorMessage message={error} />
+        <button className="auth-button auth-primary" type="submit" disabled={pending}>
+          {pending ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+    </AuthContent>
+  );
+}
+
 export function SignIn({ returnTo }: { returnTo?: string }) {
   const { submit, pending, error } = useSubmission();
 
@@ -88,7 +159,8 @@ export function SignIn({ returnTo }: { returnTo?: string }) {
   }
 
   return (
-    <AuthLayout title="Sign in to SiteSync" description="Use your work email to access your projects.">
+    <AuthContent title="Welcome back" description="Sign in with your work email to open your site records.">
+      <AuthTabs active="sign-in" returnTo={returnTo} />
       <form className="auth-form" onSubmit={signIn}>
         <div className="auth-field">
           <label htmlFor="sign-in-email">Email address</label>
@@ -116,7 +188,7 @@ export function SignIn({ returnTo }: { returnTo?: string }) {
           </>
         )}
       </form>
-    </AuthLayout>
+    </AuthContent>
   );
 }
 
@@ -138,7 +210,7 @@ function ForgotPassword({ returnTo }: { returnTo?: string }) {
   }
 
   return (
-    <AuthLayout title="Forgot password" description="Enter the work email you use for SiteSync.">
+    <AuthContent title="Forgot password" description="Enter the work email you use for SiteSync.">
       <form className="auth-form" onSubmit={sendReset}>
         <div className="auth-field">
           <label htmlFor="reset-email">Email address</label>
@@ -150,7 +222,7 @@ function ForgotPassword({ returnTo }: { returnTo?: string }) {
         </button>
         <BackToSignIn returnTo={returnTo} />
       </form>
-    </AuthLayout>
+    </AuthContent>
   );
 }
 
@@ -184,12 +256,12 @@ function ResetPassword({ code }: { code: string }) {
   }
 
   if (verification === "checking") {
-    return <AuthLayout title="Checking your reset link"><p role="status">Validating the link…</p></AuthLayout>;
+    return <AuthContent title="Checking your reset link"><p role="status">Validating the link…</p></AuthContent>;
   }
   if (verification !== "valid") return <InvalidReset description={verification} />;
 
   return (
-    <AuthLayout title="Set a new password" description="Choose a new password for your account.">
+    <AuthContent title="Set a new password" description="Choose a new password for your account.">
       <form className="auth-form" onSubmit={savePassword}>
         <div className="auth-field">
           <label htmlFor="new-password">New password</label>
@@ -206,7 +278,7 @@ function ResetPassword({ code }: { code: string }) {
           {pending ? "Saving…" : "Save new password"}
         </button>
       </form>
-    </AuthLayout>
+    </AuthContent>
   );
 }
 
@@ -214,26 +286,28 @@ function InvalidReset({ description = "This reset link is incomplete. Request a 
   description?: string;
 }) {
   return (
-    <AuthLayout title="Reset link unavailable" description={description}>
+    <AuthContent title="Reset link unavailable" description={description}>
       <div className="auth-form">
         <Link className="auth-button auth-primary" to={authPaths.forgot}>Request a new link</Link>
         <BackToSignIn />
       </div>
-    </AuthLayout>
+    </AuthContent>
   );
 }
 
-export function AuthScreen({ returnTo }: { returnTo?: string }) {
+function Screen({ returnTo }: { returnTo?: string }) {
   const location = useLocation();
   switch (location.pathname) {
+    case authPaths.signUp:
+      return <SignUp returnTo={returnTo} />;
     case authPaths.forgot:
       return <ForgotPassword returnTo={returnTo} />;
     case authPaths.checkEmail:
       return (
-        <AuthLayout title="Check your email"
+        <AuthContent title="Check your email"
           description="If this email is linked to a SiteSync account, you’ll receive a link to reset your password.">
           <div className="auth-form"><BackToSignIn returnTo={returnTo} /></div>
-        </AuthLayout>
+        </AuthContent>
       );
     case authPaths.reset: {
       const parameters = new URLSearchParams(location.search);
@@ -243,14 +317,25 @@ export function AuthScreen({ returnTo }: { returnTo?: string }) {
     case authPaths.updated:
       if (location.state?.passwordUpdated !== true) return <Navigate to={authPaths.signIn} replace />;
       return (
-        <AuthLayout title="Password updated" description="Your new password is ready to use.">
+        <AuthContent title="Password updated" description="Your new password is ready to use.">
           <div className="auth-form">
             <p className="auth-success" role="status"><span aria-hidden="true">✓</span> Password change saved</p>
             <BackToSignIn primary />
           </div>
-        </AuthLayout>
+        </AuthContent>
       );
     default:
       return <SignIn returnTo={returnTo} />;
   }
+}
+
+export function AuthScreen({ returnTo }: { returnTo?: string }) {
+  const { pathname } = useLocation();
+  return (
+    <AuthFrame side={pathname === authPaths.signUp ? "sign-up" : "sign-in"}>
+      <div className="auth-swap" key={pathname}>
+        <Screen returnTo={returnTo} />
+      </div>
+    </AuthFrame>
+  );
 }

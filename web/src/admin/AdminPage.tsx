@@ -3,7 +3,8 @@
 import { t, useLanguage } from "../shared/i18n";
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { collection } from "firebase/firestore";
+import { collection, deleteField, doc, updateDoc } from "firebase/firestore";
+import { type FormEvent } from "react";
 import { auth, db, PROJECT_ID } from "../shared/firebase";
 import type { WorkerDoc } from "../shared/types";
 import { daysBetween, lkr, today } from "../dashboard/dates";
@@ -24,6 +25,54 @@ const ROLE_HINT: Record<"admin" | "engineer" | "supervisor" | "owner", string> =
   supervisor: "Records walks and confirms what the AI found.",
   owner: "Sees progress, defects and decisions. No pay details.",
 };
+type MemberRole = "admin" | "engineer" | "supervisor" | "owner";
+
+/** Admin only: give a signed-up account a role (or take it away). Firestore rules key members by user ID. */
+function AddMember() {
+  const [pending, setPending] = useState(false);
+  const [note, setNote] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  async function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const uid = String(data.get("uid")).trim();
+    const role = String(data.get("role")) as MemberRole;
+    if (!/^[A-Za-z0-9]{10,128}$/.test(uid)) { setNote({ tone: "error", text: t("Paste the user ID from the person's waiting screen.") }); return; }
+    setPending(true); setNote(null);
+    try {
+      await updateDoc(doc(db, "projects", PROJECT_ID), { [`members.${uid}`]: role });
+      form.reset();
+      setNote({ tone: "success", text: t("Added. Their screens open now.") });
+    } catch {
+      setNote({ tone: "error", text: t("Could not add this person. Only the project admin can change the team.") });
+    } finally { setPending(false); }
+  }
+  return (
+    <Card className="sm:col-span-2 lg:col-span-4">
+      <form onSubmit={add} className="grid gap-3 md:grid-cols-[1fr_180px_auto] md:items-end">
+        <label className="grid gap-1 text-sm">
+          <span className="font-medium">{t("User ID")}</span>
+          <input name="uid" required autoComplete="off" spellCheck={false} placeholder={t("Shown on their waiting screen after sign up")}
+            className="min-h-10 rounded-lg border border-[#DCE5DF] px-3 font-mono text-sm" />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span className="font-medium">{t("Role")}</span>
+          <select name="role" defaultValue="supervisor" className="min-h-10 rounded-lg border border-[#DCE5DF] bg-white px-3 text-sm">
+            {(["supervisor", "engineer", "owner", "admin"] as const).map((r) => <option key={r} value={r}>{t(r[0].toUpperCase() + r.slice(1))}</option>)}
+          </select>
+        </label>
+        <Button type="submit" disabled={pending}>{pending ? t("Adding…") : t("Add to team")}</Button>
+      </form>
+      {note && <p role={note.tone === "error" ? "alert" : "status"} className={`mt-2 text-sm ${note.tone === "error" ? "text-[#A33139]" : "text-[#215A4B]"}`}>{note.text}</p>}
+    </Card>
+  );
+}
+
+async function removeMember(uid: string) {
+  if (!window.confirm(t("Remove this person from the project? They lose access straight away."))) return;
+  try { await updateDoc(doc(db, "projects", PROJECT_ID), { [`members.${uid}`]: deleteField() }); } catch { /* rules refuse non-admins */ }
+}
+
 const th = "px-3 py-2 text-left text-xs text-[#596961]";
 const td = "px-3 py-2 border-t border-[#DCE5DF]";
 
@@ -48,7 +97,7 @@ export default function AdminPage() {
     <section className="baas-s4 mx-auto max-w-6xl">
       <PageHeader
         title={t("Project setup")}
-        subtitle={<>{project?.name} · {t("Read-only for the demo: data is loaded from the seed.")} <Pill tone="neutral">{role}</Pill></>}
+        subtitle={<>{project?.name} · {t("Zones, workers and equipment come from the project seed.")} <Pill tone="neutral">{role}</Pill></>}
         actions={tab === "zones" ? <Button onClick={() => window.print()}>{t("Print QR codes")}</Button> : undefined}
       />
 
@@ -150,6 +199,7 @@ export default function AdminPage() {
 
       {tab === "members" && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {role === "admin" && <AddMember />}
           {(["admin", "engineer", "supervisor", "owner"] as const).map((r) => {
             const people = Object.entries(project?.members ?? {}).filter(([, role]) => role === r);
             return (
@@ -170,6 +220,12 @@ export default function AdminPage() {
                             <span className="block truncate text-sm">{me ? `You (${auth.currentUser?.email ?? "this account"})` : user.includes("@") ? user : `Member ${user.slice(0, 6)}`}</span>
                             {!user.includes("@") && <span className="block truncate font-mono text-[11px] text-[#596961]" title={user}>ID {user.slice(0, 10)}…</span>}
                           </span>
+                          {role === "admin" && !me && (
+                            <button type="button" onClick={() => void removeMember(user)} aria-label={`${t("Remove")} ${user.slice(0, 6)}`}
+                              className="ml-auto grid h-8 w-8 flex-none place-items-center rounded-md text-[#596961] hover:bg-white hover:text-[#A33139]">
+                              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                            </button>
+                          )}
                         </li>
                       );
                     })}
@@ -178,7 +234,7 @@ export default function AdminPage() {
               </Card>
             );
           })}
-          <p className="text-xs text-[#596961] sm:col-span-2 lg:col-span-4">{t("Firebase stores members by user ID only. Names come from Authentication; for the demo the admin manages members in Firebase.")}</p>
+          <p className="text-xs text-[#596961] sm:col-span-2 lg:col-span-4">{t("New people sign up first, then the admin adds their user ID here with a role. Workers don't need an account: they get WhatsApp messages.")}</p>
         </div>
       )}
     </section>
