@@ -1,6 +1,9 @@
-// S2 (M2): step 2 — record (or choose) the narrated walkthrough, preview, retake.
+// S2 (M2): step 2 — record the narrated walkthrough, preview it, retake or upload.
+// Browsers that cannot record MP4 (and denied cameras) use the phone's camera app.
+import { VideoFileButton } from "../components/VideoFileButton";
 import { ZoneSummary } from "../components/ZoneSummary";
 import type { WalkthroughRecorder } from "../hooks/useWalkthroughRecorder";
+import { formatDuration, formatSize, MAX_RECORDING_SECONDS, RECOMMENDED_MAX_SECONDS } from "../lib/recording";
 import type { Zone } from "../lib/zoneQr";
 
 interface Props {
@@ -13,52 +16,75 @@ interface Props {
 }
 
 export function RecordStep({ zone, recorder, onChangeZone, onUpload, uploadError }: Props) {
-  const idle = recorder.state === "idle";
+  const { state, clip, canRecord, problem, elapsed } = recorder;
+  const idle = state === "idle";
+  const recording = state === "recording";
+  const longClip = recording && elapsed >= RECOMMENDED_MAX_SECONDS;
+  const message = recorder.error || uploadError;
+
   return (
     <>
       <div className="capture-grid">
         <div>
           <div className="capture-media">
-            {recorder.clip
+            {clip
               ? <video src={recorder.previewUrl} controls playsInline aria-label="Walkthrough preview" />
               : <video ref={recorder.videoRef} autoPlay muted playsInline aria-label="Camera preview" />}
-            {!recorder.clip && idle &&
-              <div className="capture-camera"><CameraIcon /><span>Camera preview</span></div>}
-            {recorder.state === "recording" && <span className="capture-recording">● Recording</span>}
+            {!clip && idle && (
+              <div className="capture-camera">
+                <CameraIcon />
+                <span>{canRecord ? "Camera preview" : "Record with your phone's camera app"}</span>
+              </div>
+            )}
+            {recording && (
+              <span className="capture-recording" role="timer" aria-live="off">
+                ● Recording <span className="capture-timer">{formatDuration(elapsed)}</span>
+              </span>
+            )}
           </div>
-          <p className="capture-caption">{recorder.clip ? "Check the audio and defect shots."
+          <p className="capture-caption">{clip ? "Check the audio and defect shots before uploading."
             : "Narrate in Sinhala or Singlish. Pause briefly when you show a defect."}</p>
+          {longClip && (
+            <p className="capture-hint" role="status">
+              Past 3 minutes. Wrap up soon; recording stops at {formatDuration(MAX_RECORDING_SECONDS)}.
+            </p>
+          )}
+          {recorder.noAudio && (recording || clip) && (
+            <p className="capture-hint" role="status">No microphone was found, so your narration is not being recorded.</p>
+          )}
         </div>
         <aside className="capture-card capture-details">
           <h2>Walkthrough details</h2>
-          <ZoneSummary zone={zone} onChange={idle && !recorder.clip ? onChangeZone : undefined} />
-          <p>Recommended length 1–3 minutes</p>
+          <ZoneSummary zone={zone} onChange={idle && !clip ? onChangeZone : undefined} />
+          {clip
+            ? <p>Clip ready · {formatSize(clip.size)}{elapsed > 0 ? ` · ${formatDuration(elapsed)}` : ""}</p>
+            : <p>Recommended length 1–3 minutes</p>}
         </aside>
       </div>
 
-      {(recorder.error || uploadError) && <p className="capture-error" role="alert">{recorder.error || uploadError}</p>}
+      {message && <p className="capture-error" role="alert">{message}</p>}
 
       <div className="capture-actions">
-        {recorder.clip ? (
+        {clip ? (
           <>
             <button className="capture-button capture-primary" type="button" onClick={onUpload}>Upload walkthrough</button>
             <button className="capture-button" type="button" onClick={recorder.clear}>Retake</button>
           </>
+        ) : recording ? (
+          <button className="capture-button capture-primary" type="button" onClick={recorder.stop}>Stop recording</button>
+        ) : canRecord && problem !== "unsupported" ? (
+          <>
+            <button className="capture-button capture-primary" type="button" onClick={() => void recorder.start()}
+              disabled={state === "starting"}>
+              {state === "starting" ? "Opening camera…" : problem ? "Try again" : "Start recording"}
+            </button>
+            {idle && <VideoFileButton label="Use camera app" camera onFile={recorder.selectClip} />}
+            {idle && <VideoFileButton label="Choose file" onFile={recorder.selectClip} />}
+          </>
         ) : (
           <>
-            {recorder.state === "recording"
-              ? <button className="capture-button capture-primary" type="button" onClick={recorder.stop}>Stop recording</button>
-              : <button className="capture-button capture-primary" type="button" onClick={() => void recorder.start()}
-                disabled={recorder.state === "starting"}>{recorder.state === "starting" ? "Opening camera…" : "Start recording"}</button>}
-            {idle && (
-              <label className="capture-button capture-picker">
-                Choose MP4
-                <input type="file" accept="video/mp4,.mp4" onChange={(event) => {
-                  if (event.target.files?.[0]) recorder.selectClip(event.target.files[0]);
-                  event.target.value = "";
-                }} />
-              </label>
-            )}
+            <VideoFileButton label="Record with camera app" camera primary onFile={recorder.selectClip} />
+            <VideoFileButton label="Choose file" onFile={recorder.selectClip} />
           </>
         )}
       </div>
