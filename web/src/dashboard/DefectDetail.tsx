@@ -23,8 +23,9 @@ export default function DefectDetail({ role }: { role: Role }) {
 
   const d = defect.data;
   const photos = d.photos ?? [];
-  const before = photos[0];
-  const after = d.status === "fixed" && photos.length > 1 ? photos[photos.length - 1] : undefined;
+  // The confirmed fix adds the last photo; a seeded defect can be fixed without any "before" photo.
+  const after = d.status === "fixed" && photos.length ? photos[photos.length - 1] : undefined;
+  const before = photos.length > (after ? 1 : 0) ? photos[0] : undefined;
   const canSee = role !== "owner"; // C4 storage rules: capture frames are not readable by owners
 
   return (
@@ -37,12 +38,12 @@ export default function DefectDetail({ role }: { role: Role }) {
       />
 
       <div className="grid gap-4 md:grid-cols-2">
-        <EvidencePhoto path={before?.framePath} allowed={canSee} label={`Before · ${before?.date ?? "no photo"}`} />
+        <EvidencePhoto path={before?.framePath} allowed={canSee} label={`${t("Before")} · ${before?.date ?? d.openedAt ?? "—"}`} />
         {d.status === "fixed" ? (
-          <EvidencePhoto path={after?.framePath} allowed={canSee} label={`After · ${after?.date ?? d.fixedAt ?? "no photo"}`} />
+          <EvidencePhoto path={after?.framePath} allowed={canSee} label={`${t("After")} · ${after?.date ?? d.fixedAt ?? "—"}`} />
         ) : (
           <Card className="flex items-center justify-center text-center text-sm text-[#596961]">
-            Not fixed yet. The "after" photo appears when a supervisor's video shows it fixed and they confirm it.
+            {t("Not fixed yet. The \"after\" photo appears when a supervisor's video shows it fixed and they confirm it.")}
           </Card>
         )}
       </div>

@@ -52,7 +52,7 @@ export default function DefectsPage() {
                     </div>
                     <p className="font-medium">{d.description}</p>
                     <p className="mt-2 text-xs text-[#596961]">
-                      {t("Opened")} {d.openedAt ?? "—"}{d.fixedAt ? ` · ${t("Fixed")} ${d.fixedAt}` : ""} · {t("Photos")}: {d.photos?.length ?? 0}
+                      {t("Opened")} {d.openedAt ?? "—"}{d.fixedAt ? ` · ${t("Fixed")} ${d.fixedAt}` : ""} · {t("Photos")}: {d.photos?.filter((ph) => ph.framePath).length ?? 0}
                     </p>
                   </Card>
                 </Link>

@@ -1,6 +1,16 @@
 {
   "projectId": "demo",
-  "project": { "name": "Demo Apartment Block", "location": "Colombo (test data)" },
+  "project": {
+    "name": "Demo Apartment Block", "location": "Colombo (test data)",
+    "milestones": [
+      { "id": "M-1", "name": "Foundation and ground floor columns", "zoneId": "Z-02", "due": "2026-11-20", "doneAt": "2026-11-19" },
+      { "id": "M-2", "name": "Ground floor slab", "zoneId": "Z-02", "due": "2026-12-01", "doneAt": "2026-12-02" },
+      { "id": "M-3", "name": "Second floor columns", "zoneId": "Z-01", "due": "2026-12-05", "doneAt": "2026-12-06" },
+      { "id": "M-4", "name": "Second floor slab", "zoneId": "Z-01", "due": "2026-12-12", "doneAt": null },
+      { "id": "M-5", "name": "Second floor brickwork", "zoneId": "Z-01", "due": "2026-12-20", "doneAt": null },
+      { "id": "M-6", "name": "Roof slab", "zoneId": "Z-01", "due": "2027-01-10", "doneAt": null }
+    ]
+  },
   "members": [
     { "email": "admin@demo.test", "role": "admin" },
     { "email": "engineer@demo.test", "role": "engineer" },

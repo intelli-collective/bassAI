@@ -90,7 +90,7 @@ def render_worker_message(worker: Worker, tasks: list[str], pay: PayRow | None, 
         return " ".join(parts)
     parts = [f"{worker.name},"]
     if pay:
-        parts.append(f"this week you worked {fmt_days(pay.days)} days at Rs. {pay.rate:,} a day. Total: Rs. {pay.amount:,}.")
+        parts.append(f"this week you worked {fmt_days(pay.days)} {'day' if pay.days == 1 else 'days'} at Rs. {pay.rate:,} a day. Total: Rs. {pay.amount:,}.")
     if tasks:
         parts.append(f"Next: {'; '.join(tasks)}.")
     return " ".join(parts)
