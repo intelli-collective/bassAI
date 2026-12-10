@@ -14,3 +14,9 @@ engine/eval/results/
 *.mp4
 *.mov
 .DS_Store
+
+# Firebase emulator logs
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+storage-debug.log
