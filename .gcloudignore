@@ -1,0 +1,13 @@
+# Files gcloud does not upload for `gcloud run deploy --source .` (docs/DEPLOY.md).
+# The Dockerfile copies only requirements.txt, contracts/, engine/ and api/.
+#!include:.gitignore
+.gcloudignore
+.git/
+.github/
+.emulator-data/
+web/
+docs/
+tests/
+scripts/
+engine/eval/
+engine/tests/
