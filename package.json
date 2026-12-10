@@ -2,7 +2,8 @@
   "name": "baas-ai",
   "private": true,
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "emulators": "npx --yes firebase-tools@latest emulators:start --only auth,firestore,storage --project demo-bassai"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.4.0",
