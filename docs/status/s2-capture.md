@@ -1,5 +1,5 @@
 # S2 Capture and platform status
-Owner: M2 · Last updated: 2026-12-10 18:00
+Owner: M2 · Last updated: 2026-12-10 20:00
 
 ## Done
 - Sign-in, password recovery and sign-out; role guards and home routes in the shared shell (with M4).
@@ -18,6 +18,7 @@ Owner: M2 · Last updated: 2026-12-10 18:00
 ## Next
 - Run the device test plan: laptop end to end; phones record with the camera app and the clip is uploaded with "Choose file".
 - Five-video end-to-end run with M1, M3 and M4 on the emulator setup.
+- After submission: move to the Blaze plan and deploy with `docs/DEPLOY.md` (Cloud Run, Hosting, rules, seed, smoke test).
 - Architecture section and Antigravity screenshots for the submission (pick `docs/ARCHITECTURE.md` diagram or `docs/architecture.svg`).
 
 ## Blocked on
