@@ -121,7 +121,16 @@ def site_analyst(media: CaptureMedia, ctx: ProjectContext, *, model: str | None 
     system = _analyst_prompt(ctx)
     primary_model = model or config.GEMINI_MODEL
 
-    raw = gemini.generate_json(primary_model, parts, schema, system)
+    try:
+        raw = gemini.generate_json(primary_model, parts, schema, system)
+    except EngineError as busy:
+        # 503 "high demand" and timeouts map to `timeout`; one model being overloaded shouldn't fail the walk.
+        hard = config.GEMINI_MODEL_HARD
+        if busy.code != "timeout" or model is not None or not hard or hard == primary_model:
+            raise
+        logger.warning("Primary model %s unavailable (%s); retrying with %s", primary_model, busy.message[:200], hard)
+        primary_model = hard
+        raw = gemini.generate_json(primary_model, parts, schema, system)
     try:
         return CaptureAnalysis.model_validate(json.loads(gemini.strip_json_fences(raw)))
     except (ValidationError, json.JSONDecodeError) as first_err:

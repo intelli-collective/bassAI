@@ -318,3 +318,44 @@ def test_http_media_part_fetches_remote_before_photo(monkeypatch):
     part = gemini.media_part("https://example.com/before.jpg", "image/png")
     assert part.inline_data.data == b"jpeg-bytes"
     assert part.inline_data.mime_type == "image/jpeg"
+
+
+def test_site_analyst_switches_model_when_primary_is_busy(monkeypatch, tmp_path):
+    from engine.models import EngineError
+
+    video = tmp_path / "walk.mp4"
+    video.write_bytes(b"\x00" * 128)
+    monkeypatch.setattr(config, "GEMINI_BACKEND", "vertex")
+    monkeypatch.setattr(config, "GEMINI_MODEL", "busy-model")
+    monkeypatch.setattr(config, "GEMINI_MODEL_HARD", "backup-model")
+    calls = []
+
+    def _fake_generate(model, parts, schema, system):
+        calls.append(model)
+        if model == "busy-model":
+            raise EngineError("timeout", "Transient Gemini backend error (503): high demand")
+        return CaptureAnalysis(zone_id="Z-01").model_dump_json()
+
+    monkeypatch.setattr(gemini, "generate_json", _fake_generate)
+    assert pipeline.site_analyst(CaptureMedia(video_uri=str(video)), _ctx()).zone_id == "Z-01"
+    assert calls == ["busy-model", "backup-model"]
+
+
+def test_site_analyst_does_not_switch_model_for_other_errors(monkeypatch, tmp_path):
+    from engine.models import EngineError
+
+    video = tmp_path / "walk.mp4"
+    video.write_bytes(b"\x00" * 128)
+    monkeypatch.setattr(config, "GEMINI_BACKEND", "vertex")
+    monkeypatch.setattr(config, "GEMINI_MODEL", "main-model")
+    monkeypatch.setattr(config, "GEMINI_MODEL_HARD", "backup-model")
+    calls = []
+
+    def _fake_generate(model, parts, schema, system):
+        calls.append(model)
+        raise EngineError("quota", "429")
+
+    monkeypatch.setattr(gemini, "generate_json", _fake_generate)
+    with pytest.raises(EngineError):
+        pipeline.site_analyst(CaptureMedia(video_uri=str(video)), _ctx())
+    assert calls == ["main-model"]

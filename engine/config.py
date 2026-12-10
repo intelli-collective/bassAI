@@ -14,8 +14,8 @@ SCHEMA_PATH = CONTRACTS / "analysis.schema.json"
 MOCK_AI = os.getenv("MOCK_AI", "true").lower() == "true"
 USE_ADK = os.getenv("USE_ADK", "true").lower() == "true"
 GEMINI_BACKEND = os.getenv("GEMINI_BACKEND", "vertex")  # vertex | studio
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
-GEMINI_MODEL_HARD = os.getenv("GEMINI_MODEL_HARD", "gemini-pro-latest")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+GEMINI_MODEL_HARD = os.getenv("GEMINI_MODEL_HARD", "gemini-3.8-flash")
 GOOGLE_CLOUD_PROJECT = (
     os.getenv("GOOGLE_CLOUD_PROJECT")
     or os.getenv("GCLOUD_PROJECT")

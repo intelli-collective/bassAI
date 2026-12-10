@@ -105,3 +105,11 @@ Decision: `POST /projects/{pid}/reports/{rid}/approve` (engineer or admin) sets 
 Why: C6 (`contracts/roles.md`) gives the engineer the job "approve the diary", but nothing let them do it.
 
 Who: M2, for M4 (team-assigned).
+
+## 2026-12-10 · Gemini models and a backup when the main model is busy
+
+Decision: default `GEMINI_MODEL=gemini-3.6-flash` and `GEMINI_MODEL_HARD=gemini-3.8-flash`. If the main model times out or returns 503 "high demand", the Site Analyst tries `GEMINI_MODEL_HARD` once before failing (quota and media errors still fail at once).
+
+Why: a new AI Studio key has no `gemini-flash-latest` or 2.5 models (404), and on 2026-12-10 several flash models returned 503 for minutes at a time. A walkthrough should not fail because one model is overloaded.
+
+Who: M2, for M1 (team-assigned).
