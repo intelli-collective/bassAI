@@ -46,13 +46,24 @@ The project ID must start with `demo-`: the emulators then never contact a real 
 | Terminal | Command | Ready when |
 | --- | --- | --- |
 | 1. Emulators | `npm run emulators` | `All emulators ready!` |
-| 2. Demo data (once per emulator start) | `.venv\Scripts\python scripts\dev_emulator_setup.py` | `Seeded project demo` |
+| 2. Demo data (first time, or after a reset) | `.venv\Scripts\python scripts\dev_emulator_setup.py` | `Seeded project demo` |
 | 3a. API | `.venv\Scripts\python -m uvicorn api.main:app --reload --port 8080` | `Application startup complete` |
 | 3b. Web | `cd web; npm run dev` | `Local: http://localhost:5173/` |
 
-Step 2 creates `admin@`, `engineer@`, `supervisor1@`, `supervisor2@` and `owner@demo.test` with password `demo1234`, then runs `scripts/seed.py`. Emulator data is cleared when the emulators stop, so run step 2 after each start.
+Step 2 creates `admin@`, `engineer@`, `supervisor1@`, `supervisor2@` and `owner@demo.test` with password `demo1234`, then runs `scripts/seed.py`. Running it again is safe: existing accounts and records are kept.
 
 Open http://localhost:5173. The Emulator UI at http://127.0.0.1:4000 shows users, documents and uploaded files.
+
+## Keep your data between runs
+
+The emulators load saved data from `.emulator-data/` when they start and save it there when you stop them with **Ctrl+C**. The folder is git-ignored.
+
+| Command | Use it |
+| --- | --- |
+| `npm run emulators:save` | In another terminal while the emulators run. Saves accounts, data and uploaded videos now. Do this before closing VS Code or after preparing demo data, because a forced close skips the save on exit |
+| `npm run emulators:reset` | With the emulators stopped. Deletes the saved data; the next start is empty, so run step 2 again |
+
+**Demo day:** prepare the demo state (seed, a few confirmed walks), run `npm run emulators:save`, and keep a copy of the `.emulator-data` folder. To return to that state later, stop the emulators and copy the folder back.
 
 ## Try the capture flow
 

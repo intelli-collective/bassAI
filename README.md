@@ -151,11 +151,11 @@ The quickest way runs everything on your computer with the Firebase emulators: n
 | Terminal | Command |
 | --- | --- |
 | 1. Emulators | `npm run emulators` |
-| 2. Demo accounts and data (after each emulator start) | `python scripts/dev_emulator_setup.py` |
+| 2. Demo accounts and data (first time, or after `npm run emulators:reset`) | `python scripts/dev_emulator_setup.py` |
 | 3. API (repo root) | `uvicorn api.main:app --reload --port 8080` |
 | 4. Web | `cd web && npm run dev` |
 
-Sign in at http://localhost:5173 as `engineer@demo.test`, `supervisor1@demo.test`, `owner@demo.test` or `admin@demo.test` with the password `demo1234`. The Emulator UI at http://127.0.0.1:4000 shows the accounts, data and uploaded files.
+Sign in at http://localhost:5173 as `engineer@demo.test`, `supervisor1@demo.test`, `owner@demo.test` or `admin@demo.test` with the password `demo1234`. The Emulator UI at http://127.0.0.1:4000 shows the accounts, data and uploaded files. Data is kept between runs; see [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md) for `npm run emulators:save` and `emulators:reset`.
 
 Notes:
 
