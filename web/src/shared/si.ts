@@ -177,4 +177,8 @@ export const SI: Record<string, string> = {
   "New people sign up first, then the admin adds their user ID here with a role. Workers don\"t need an account: they get WhatsApp messages.": "නව අය මුලින් ලියාපදිංචි වේ, ඉන්පසු පරිපාලක ඔවුන්ගේ පරිශීලක ID භූමිකාවක් සමඟ මෙහි එක් කරයි. කම්කරුවන්ට ගිණුමක් අවශ්‍ය නැත: ඔවුන්ට WhatsApp පණිවිඩ ලැබේ.",
   "Zones, workers and equipment come from the project seed.": "කලාප, කම්කරුවන් සහ උපකරණ ව්‍යාපෘති seed දත්ත වලින් පැමිණේ.",
   "Firebase emulators": "Firebase emulators (පරිගණකයේ)",
+  // Diary approval
+  "Approved": "අනුමතයි", "Not approved yet": "තවම අනුමත කර නැත", "Approve diary": "දිනපොත අනුමත කරන්න",
+  "Approving…": "අනුමත කරමින්…", "Approved by the site engineer": "අඩවි ඉංජිනේරු විසින් අනුමත කළේ",
+  "Not approved by the site engineer yet.": "අඩවි ඉංජිනේරු තවම අනුමත කර නැත.",
 };

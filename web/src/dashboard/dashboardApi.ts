@@ -22,6 +22,10 @@ const P = `/projects/${PROJECT_ID}`;
 export const generateReport = (date: string, audience: "engineer" | "owner", language: "en" | "si") =>
   call<{ reportId: string; pdfPath: string | null }>("POST", `${P}/reports`, { date, audience, language });
 
+/** S4: the engineer signs off a report (C6 "approve the diary"). */
+export const approveReport = (reportId: string) =>
+  call<{ reportId: string; approvedBy: string; approvedAt: string }>("POST", `${P}/reports/${encodeURIComponent(reportId)}/approve`);
+
 /** S3 route (M3): weekly pay sheet computed by code. */
 export const generatePaySheet = (week: string) =>
   call<{ weekId: string; total: number }>("POST", `${P}/paysheet?week=${encodeURIComponent(week)}`);

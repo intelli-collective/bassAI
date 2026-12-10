@@ -56,6 +56,26 @@ def test_two_supervisors_one_diary(emulators, client, tmp_path):
             assert r.status_code == 200, r.json()
             rep = p.collection("reports").document(r.json()["data"]["reportId"]).get().to_dict()
             assert rep["captureCount"] == 2 and rep["markdown"].strip()
+            if audience == "engineer" and lang == "en":
+                diary_id = r.json()["data"]["reportId"]
+
+    # The engineer approves the diary (C6); nobody else can, and a second approval keeps the first.
+    approve = f"/projects/{PID}/reports/{diary_id}/approve"
+    for who in ("supervisor1@demo.test", "owner@demo.test"):
+        denied = client.post(approve, headers=em.bearer(who))
+        assert denied.status_code == 403 and denied.json()["error"]["code"] == "forbidden"
+    first = client.post(approve, headers=em.bearer("engineer@demo.test"))
+    assert first.status_code == 200, first.json()
+    engineer_uid = em.sign_in("engineer@demo.test")[0]
+    assert first.json()["data"]["approvedBy"] == engineer_uid
+    again = client.post(approve, headers=em.bearer("engineer@demo.test"))
+    assert again.json()["data"]["approvedAt"] == first.json()["data"]["approvedAt"]
+    missing = client.post(f"/projects/{PID}/reports/no-such-report/approve", headers=em.bearer("engineer@demo.test"))
+    assert missing.status_code == 404
+    audits = [e.to_dict() for e in p.collection("auditLog").where("target", "==", f"reports/{diary_id}").stream()]
+    assert [a["action"] for a in audits] == ["report:approve"]
+    seen = _fields(em.http.get(em.doc_url(f"projects/{PID}/reports/{diary_id}"), headers=em.bearer("owner@demo.test")).json())
+    assert seen["approvedBy"] == engineer_uid and seen["approvedAt"], "the owner sees the sign-off"
 
     zones = {d.to_dict().get("zoneId") for d in p.collection("defects").stream()}
     assert {"Z-01", "Z-02"} <= zones, f"defect list has both zones: {zones}"

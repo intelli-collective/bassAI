@@ -95,6 +95,7 @@ export default function DiaryPage() {
                   <span className="font-medium">{r.audience === "owner" ? t("Owner summary") : t("Engineer diary")}</span>
                   <span className="flex items-center gap-2 text-xs text-[#596961]">
                     <Pill tone="neutral">{t(LANG_LABEL[r.language])}</Pill>
+                    {r.approvedAt ? <Pill tone="success">{t("Approved")}</Pill> : <Pill tone="review">{t("Not approved yet")}</Pill>}
                     {when(r.createdAt)}
                   </span>
                 </Link>
