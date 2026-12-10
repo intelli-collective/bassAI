@@ -97,3 +97,11 @@ Decision: `api/common/context.py` gives the engine each open defect in the zone 
 Why: The engine compares before and after photos (P1), but the API sent only id and description, so the comparison never saw an image. The cap keeps the extra image downloads well inside one `/process` request.
 
 Who: M2, for M3 (team-assigned).
+
+## 2026-12-10 · The engineer approves the diary
+
+Decision: `POST /projects/{pid}/reports/{rid}/approve` (engineer or admin) sets optional `approvedBy` and `approvedAt` on the report and writes a `report:approve` audit entry. A second approval keeps the first sign-off. The report screen shows "Approved" or "Not approved yet", engineers get an "Approve diary" button, and the printed PDF says whether the engineer approved it. Add-only: C3 `reports` gains two optional fields, C5 gains one route. Reports stay visible before approval, so nothing that reads them changes.
+
+Why: C6 (`contracts/roles.md`) gives the engineer the job "approve the diary", but nothing let them do it.
+
+Who: M2, for M4 (team-assigned).

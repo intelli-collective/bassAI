@@ -13,6 +13,7 @@ from pydantic import BaseModel
 import engine
 from engine.reporter import owner_decisions, templates  # S4's own Reporter additions (not part of M1's C1 list)
 from engine.models import CaptureAnalysis, DayRecords, PayRow, Worker
+from api.common import audit
 from api.common.auth import UidDep, require
 from api.common.db import err, ok, project_ref
 
@@ -145,6 +146,24 @@ def make_report(pid: str, body: ReportBody, uid: str = UidDep):
              "createdAt": datetime.now(timezone.utc)})
     # PDF: the dashboard prints the rendered report (browser print, Sinhala font in CSS). pdfPath stays null.
     return ok({"reportId": ref.id, "pdfPath": None})
+
+
+@router.post("/projects/{pid}/reports/{rid}/approve")
+def approve_report(pid: str, rid: str, uid: str = UidDep):
+    """The engineer signs off a report (C6: "approve the diary"). Approving twice keeps the first sign-off."""
+    require(pid, uid, "engineer")
+    ref = project_ref(pid).collection("reports").document(rid)
+    snap = ref.get()
+    if not snap.exists:
+        return JSONResponse(status_code=404, content=err("not_found", "This report doesn't exist."))
+    report = snap.to_dict() or {}
+    if report.get("approvedAt"):
+        return ok({"reportId": rid, "approvedBy": report.get("approvedBy"), "approvedAt": report["approvedAt"].isoformat()})
+    now = datetime.now(timezone.utc)
+    ref.update({"approvedBy": uid, "approvedAt": now})
+    audit.log(pid, uid, "report:approve", f"reports/{rid}", before=None,
+              after={"date": report.get("date"), "audience": report.get("audience"), "approvedAt": now.isoformat()})
+    return ok({"reportId": rid, "approvedBy": uid, "approvedAt": now.isoformat()})
 
 
 def open_tasks_for(p, wid: str, week: str) -> list[str]:
