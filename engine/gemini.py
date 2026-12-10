@@ -1,11 +1,15 @@
 """Thin wrapper over the Google Gen AI SDK. Only the engine imports this."""
 from functools import lru_cache
+import logging
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import time
 from typing import Callable, TypeVar
 from urllib.request import Request, urlopen
 
+import httpx
 from google import genai
 from google.genai import errors, types
 
@@ -13,6 +17,10 @@ from . import config
 from .models import EngineError
 
 T = TypeVar("T")
+logger = logging.getLogger(__name__)
+
+# Dropped or reset connections (WinError 10054), DNS blips and read timeouts: worth one more try.
+_NETWORK_ERRORS = (ConnectionError, httpx.TransportError)
 
 _TRANSIENT_CODES = {408, 429, 500, 502, 503, 504}
 _INLINE_BYTE_LIMIT = 15 * 1024 * 1024
@@ -35,10 +43,15 @@ def _resolve_vertex_project(configured: str) -> str:
 def _build_client(backend: str, project: str, location: str, api_key: str) -> genai.Client:
     if backend == "vertex":
         resolved_project = _resolve_vertex_project(project)
-        return genai.Client(vertexai=True, project=resolved_project, location=location)
+        return genai.Client(vertexai=True, project=resolved_project, location=location, http_options=_http_options())
     if not api_key:
         raise EngineError("quota", "GEMINI_API_KEY is empty for GEMINI_BACKEND=studio")
-    return genai.Client(api_key=api_key)
+    return genai.Client(api_key=api_key, http_options=_http_options())
+
+
+def _http_options() -> types.HttpOptions:
+    """A time limit on every request, so a stalled connection fails fast instead of hanging for minutes."""
+    return types.HttpOptions(timeout=int(config.GEMINI_TIMEOUT_SECONDS * 1000))
 
 
 @lru_cache(maxsize=4)
@@ -70,6 +83,8 @@ def _map_exception(exc: Exception) -> EngineError:
         return exc
     if isinstance(exc, TimeoutError):
         return EngineError("timeout", str(exc) or "Gemini request timed out")
+    if isinstance(exc, _NETWORK_ERRORS):
+        return EngineError("timeout", f"Network error talking to Gemini: {str(exc)[:400] or exc.__class__.__name__}")
 
     msg = str(exc) or exc.__class__.__name__
     lower = msg.lower()
@@ -96,7 +111,7 @@ def _map_exception(exc: Exception) -> EngineError:
 
 
 def _is_retryable(exc: Exception) -> bool:
-    if isinstance(exc, TimeoutError):
+    if isinstance(exc, (TimeoutError, *_NETWORK_ERRORS)):
         return True
     if isinstance(exc, errors.APIError):
         return getattr(exc, "code", None) in _TRANSIENT_CODES
@@ -163,11 +178,30 @@ def _download_gcs_to_studio(gs_uri: str, mime_type: str) -> types.Part:
         with tempfile.TemporaryDirectory() as tmp:
             local = Path(tmp) / f"media{suffix}"
             blob.download_to_filename(str(local))
+            if mime_type.startswith("video/"):
+                local = _shrink_video(local, Path(tmp) / "small.mp4")
             return _upload_studio_file(local, mime_type)
     except EngineError:
         raise
     except Exception as exc:
         raise EngineError("invalid_media", f"Failed to fetch {gs_uri} for Studio backend: {exc}") from exc
+
+
+def _shrink_video(src: Path, dst: Path) -> Path:
+    """Phone videos run 100-250 MB. Gemini samples about 1 frame a second at low resolution, so a 480p copy
+    with mono speech keeps every finding and uploads in seconds. Evidence frames are cut from the original."""
+    if src.stat().st_size <= config.STUDIO_SHRINK_ABOVE_MB * 1024 * 1024 or shutil.which("ffmpeg") is None:
+        return src
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vf", "scale=480:480:force_original_aspect_ratio=increase,scale=trunc(iw/2)*2:trunc(ih/2)*2", "-r", "15",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-c:a", "aac", "-ac", "1", "-b:a", "64k",
+           "-movflags", "+faststart", str(dst)]
+    try:
+        subprocess.run(cmd, check=True, timeout=300)
+    except (subprocess.SubprocessError, OSError) as exc:
+        logger.warning("Could not shrink %s (%s); uploading the original", src.name, exc)
+        return src
+    logger.info("Shrunk video for Gemini: %.1f MB -> %.1f MB", src.stat().st_size / 1048576, dst.stat().st_size / 1048576)
+    return dst
 
 
 def _fetch_http_bytes(url: str, mime_type: str) -> types.Part:

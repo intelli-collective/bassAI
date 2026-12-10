@@ -359,3 +359,61 @@ def test_site_analyst_does_not_switch_model_for_other_errors(monkeypatch, tmp_pa
     with pytest.raises(EngineError):
         pipeline.site_analyst(CaptureMedia(video_uri=str(video)), _ctx())
     assert calls == ["main-model"]
+
+
+# ---------- Network resilience (WinError 10054, stalled uploads, big phone videos) ----------
+def test_connection_reset_is_retried_then_reported_as_network_error():
+    import httpx
+
+    calls = []
+
+    def _reset():
+        calls.append(1)
+        raise ConnectionResetError(10054, "An existing connection was forcibly closed by the remote host")
+
+    with pytest.raises(gemini.EngineError) as err:
+        gemini._with_retries(_reset, max_attempts=2)
+    assert len(calls) == 2
+    assert err.value.code == "timeout" and "Network error" in err.value.message
+    assert gemini._is_retryable(httpx.ReadTimeout("read timed out"))
+
+
+def test_clients_have_a_request_time_limit(monkeypatch):
+    monkeypatch.setattr(config, "GEMINI_TIMEOUT_SECONDS", 42)
+    assert gemini._http_options().timeout == 42_000
+
+
+def _clip(path, size="1280x720"):
+    import shutil
+    import subprocess
+
+    if shutil.which("ffmpeg") is None:
+        pytest.skip("ffmpeg needed")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"testsrc=size={size}:rate=30",
+                    "-f", "lavfi", "-i", "sine=frequency=300", "-t", "3", "-pix_fmt", "yuv420p", "-c:v", "libx264",
+                    "-c:a", "aac", "-shortest", str(path)], check=True)
+    return path
+
+
+def _dims(path):
+    import json
+    import subprocess
+
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                          "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout
+    s = json.loads(out)["streams"][0]
+    return s["width"], s["height"]
+
+
+def test_small_videos_are_sent_as_they_are(monkeypatch, tmp_path):
+    src = _clip(tmp_path / "walk.mp4")
+    monkeypatch.setattr(config, "STUDIO_SHRINK_ABOVE_MB", 20)
+    assert gemini._shrink_video(src, tmp_path / "small.mp4") == src
+
+
+@pytest.mark.parametrize("size, expected", [("1280x720", (852, 480)), ("720x1280", (480, 852))])
+def test_big_videos_get_a_480p_copy_keeping_shape(monkeypatch, tmp_path, size, expected):
+    src = _clip(tmp_path / "walk.mp4", size)
+    monkeypatch.setattr(config, "STUDIO_SHRINK_ABOVE_MB", 0)
+    out = gemini._shrink_video(src, tmp_path / "small.mp4")
+    assert out != src and _dims(out) == expected
