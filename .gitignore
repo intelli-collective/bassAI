@@ -15,7 +15,8 @@ engine/eval/results/
 *.mov
 .DS_Store
 
-# Firebase emulator logs
+# Firebase emulator data (npm run emulators:save) and logs
+.emulator-data/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
