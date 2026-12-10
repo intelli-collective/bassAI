@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 const recordingType = "video/mp4";
 
+export type WalkthroughRecorder = ReturnType<typeof useWalkthroughRecorder>;
+
 export function useWalkthroughRecorder() {
   const [state, setState] = useState<"idle" | "starting" | "recording">("idle");
   const [clip, setClip] = useState<Blob | null>(null);
