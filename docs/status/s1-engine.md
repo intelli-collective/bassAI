@@ -8,6 +8,8 @@ Owner: M1 · Last updated: 2026-12-09 16:52
 - Added ADK `SequentialAgent` orchestration in `engine/agents/` (`site_analyst`, `verifier`, `orchestrator`) with loop-scoped async client cleanup and direct-pipeline fallback.
 - Upgraded `engine/eval/run_eval.py` (6 metrics, `--init-key`, `--validate-keys`), added `engine/eval/smoke.py`, and verified end-to-end ADK `Runner` + unit tests (31/31 `MOCK_AI=true`, 27/27 `MOCK_AI=false`).
 
+- Real `MOCK_AI=false` run on AI Studio (2026-12-10, by M2): the Z-01 test clip matched the answer key (attendance, defects incl. D-002 fixed, cement low, mixer, tasks). Default models moved to `gemini-3.6-flash` / `gemini-3.8-flash` (new keys have no `-latest` or 2.5 models); a busy (503) or timed-out main model now falls back to the backup model.
+
 ## In progress
 - Live `MOCK_AI=false` Gemini smoke test and accuracy evaluation over narrated clips.
 
