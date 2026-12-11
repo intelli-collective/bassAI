@@ -2,6 +2,8 @@
 
 A backup way to put SiteSync online for free, until the team moves to the Blaze plan (`docs/DEPLOY.md`).
 
+> If Hugging Face asks for a paid plan to run a Docker Space, use GitHub Codespaces instead: [deploy/codespaces/README.md](../codespaces/README.md). It runs this same container for free.
+
 One Docker container runs everything: the web app, the API and the Firebase emulators (Auth, Firestore, Storage), behind one proxy (Caddy) on port 7860.
 
 | What | How |

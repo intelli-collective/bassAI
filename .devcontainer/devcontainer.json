@@ -1,0 +1,28 @@
+{
+  // Free demo in GitHub Codespaces: builds the one-container demo (deploy/hf-space/Dockerfile)
+  // and serves it on port 7860. Guide: deploy/codespaces/README.md
+  "name": "SiteSync demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "forwardPorts": [7860],
+  "portsAttributes": {
+    "7860": {
+      "label": "SiteSync demo",
+      "onAutoForward": "notify"
+    }
+  },
+  // Optional: add GEMINI_API_KEY as a Codespaces secret for real AI. Without it the demo uses mock AI.
+  "secrets": {
+    "GEMINI_API_KEY": {
+      "description": "Optional. Google AI Studio key for real video analysis. Leave empty for mock AI."
+    }
+  },
+  "postStartCommand": "bash deploy/codespaces/start-demo.sh"
+}
