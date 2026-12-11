@@ -24,10 +24,22 @@
 		}
 	}
 
+	# Storage builds resumable-upload URLs from the Host header and as http://. Behind a forwarder
+	# (GitHub Codespaces, tunnels) use the public host it reports, and the public scheme.
+	@storage_fwd {
+		path /v0/* /upload/*
+		header X-Forwarded-Host *
+	}
+	handle @storage_fwd {
+		reverse_proxy 127.0.0.1:9199 {
+			header_up Host {http.request.header.X-Forwarded-Host}
+			header_down X-Goog-Upload-URL "^http://" "{$PUBLIC_SCHEME:https}://"
+		}
+	}
+
 	@storage path /v0/* /upload/*
 	handle @storage {
 		reverse_proxy 127.0.0.1:9199 {
-			# The emulator builds resumable-upload URLs as http://; behind HTTPS the browser would block them.
 			header_down X-Goog-Upload-URL "^http://" "{$PUBLIC_SCHEME:https}://"
 		}
 	}
