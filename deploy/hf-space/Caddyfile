@@ -1,0 +1,40 @@
+# One public port for the free demo: the web app, the API (/api) and the three Firebase emulators,
+# routed by path. The browser reaches everything on the page's own origin.
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:7860} {
+	encode gzip
+
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	@auth path /identitytoolkit.googleapis.com/* /securetoken.googleapis.com/* /emulator/*
+	handle @auth {
+		reverse_proxy 127.0.0.1:9099
+	}
+
+	@firestore path /google.firestore.v1.Firestore/* /v1/*
+	handle @firestore {
+		reverse_proxy 127.0.0.1:8081 {
+			flush_interval -1
+		}
+	}
+
+	@storage path /v0/* /upload/*
+	handle @storage {
+		reverse_proxy 127.0.0.1:9199 {
+			# The emulator builds resumable-upload URLs as http://; behind HTTPS the browser would block them.
+			header_down X-Goog-Upload-URL "^http://" "{$PUBLIC_SCHEME:https}://"
+		}
+	}
+
+	handle {
+		root * /home/user/app/web/dist
+		try_files {path} /index.html
+		file_server
+	}
+}

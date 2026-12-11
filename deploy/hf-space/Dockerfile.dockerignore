@@ -1,0 +1,19 @@
+# Only what the demo image needs; never secrets or local data.
+**
+!requirements.txt
+!contracts/**
+!engine/**
+!api/**
+!scripts/seed.py
+!scripts/dev_emulator_setup.py
+!firestore.rules
+!storage.rules
+!deploy/hf-space/**
+!web/**
+web/node_modules
+web/dist
+web/.env*
+**/.env*
+**/__pycache__
+engine/eval/videos
+.emulator-data

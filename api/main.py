@@ -31,7 +31,7 @@ async def engine_error(_: Request, e: engine.EngineError):
 # C5: every error uses the { ok, data, error } envelope, not FastAPI's { detail }.
 HTTP_CODES = {
     400: "bad_request", 401: "unauthenticated", 403: "forbidden", 404: "not_found",
-    405: "method_not_allowed", 409: "conflict", 422: "invalid_request",
+    405: "method_not_allowed", 409: "conflict", 422: "invalid_request", 429: "rate_limited",
 }
 
 

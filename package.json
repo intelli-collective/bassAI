@@ -6,7 +6,8 @@
     "emulators": "npx --yes firebase-tools@latest emulators:start --only auth,firestore,storage --project demo-bassai --import=.emulator-data --export-on-exit=.emulator-data",
     "emulators:save": "npx --yes firebase-tools@latest emulators:export .emulator-data --project demo-bassai --force",
     "test:emulators": "node scripts/run_emulator_tests.mjs",
-    "emulators:reset": "node -e \"require('fs').rmSync('.emulator-data', { recursive: true, force: true }); console.log('Emulator data cleared.')\""
+    "emulators:reset": "node -e \"require('fs').rmSync('.emulator-data', { recursive: true, force: true }); console.log('Emulator data cleared.')\"",
+    "space:prepare": "node scripts/make_hf_space.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.4.0",

@@ -1,0 +1,2 @@
+deploy/hf-space/start.sh text eol=lf
+deploy/hf-space/Caddyfile text eol=lf
