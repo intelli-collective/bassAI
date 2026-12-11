@@ -14,11 +14,14 @@ for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 2; done
 docker info >/dev/null 2>&1 || { echo "Docker did not start. Rebuild the Codespace." >&2; exit 1; }
 
 echo "==> Building the demo image (first time takes about 5 to 10 minutes)"
-docker build -f deploy/hf-space/Dockerfile -t "$IMAGE" .
+# Docker inside a Codespace gets a bridge network with a larger MTU than the Codespace itself, so
+# big HTTPS downloads (pypi, npm, Gemini uploads) can hang. Use the Codespace's network instead.
+docker build --network host -f deploy/hf-space/Dockerfile -t "$IMAGE" .
 
 echo "==> Starting the demo"
 docker rm -f "$NAME" >/dev/null 2>&1 || true
-run_args=(-d --name "$NAME" --restart unless-stopped -p "$PORT:$PORT")
+# Host network: the app listens on port $PORT of the Codespace directly (no -p needed).
+run_args=(-d --name "$NAME" --restart unless-stopped --network host)
 if [ -n "${GEMINI_API_KEY:-}" ]; then
   # Pass the secret by name so its value never shows in the process list or logs.
   run_args+=(-e GEMINI_API_KEY)
