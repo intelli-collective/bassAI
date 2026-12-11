@@ -2,11 +2,9 @@
   // Free demo in GitHub Codespaces: builds the one-container demo (deploy/hf-space/Dockerfile)
   // and serves it on port 7860. Guide: deploy/codespaces/README.md
   "name": "SiteSync demo",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-    "ghcr.io/devcontainers/features/github-cli:1": {}
-  },
+  // The default Codespaces image: Docker and the GitHub CLI are built in and the image is cached
+  // on Codespaces hosts. The docker-in-docker feature failed to install on the newer base:ubuntu.
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "hostRequirements": {
     "cpus": 2,
     "memory": "8gb"
