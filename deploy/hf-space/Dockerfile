@@ -35,7 +35,8 @@ ENV HOME=/home/user PATH=/home/user/.local/bin:$PATH
 WORKDIR /home/user/app
 
 COPY --chown=user requirements.txt ./
-RUN pip install --no-cache-dir --user -r requirements.txt
+# Slow or flaky networks (Docker inside Codespaces): wait longer and retry more.
+RUN pip install --no-cache-dir --user --timeout 60 --retries 10 -r requirements.txt
 RUN firebase setup:emulators:firestore && firebase setup:emulators:storage
 
 COPY --chown=user contracts/ contracts/
